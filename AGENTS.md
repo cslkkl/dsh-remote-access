@@ -42,8 +42,8 @@ python check-markdown-links.py <项目目录> --fragments --refs
 - 面板 Host API 真机隔离验证：用合成状态文件（测试地址 203.0.113.10、无真实凭据）在隔离 profile 调 `POST /trust`，宿主 `configEditor` 实际把入口写入该隔离 profile 的 `cordis.patch.yml`，再次调用不重复写；`/state` 不返回合成 gateSecret/passwordHash/旧入口；未带宿主会话访问 `/dsh-remote-access/state` 返回 401；短密码 rotate 被拒绝、坏 JSON 返回 400。
 - 真机链路（历史验证）：手机经自建 VPS 反代打开 DSH 页面 200、WebSocket `/api/remote.mux` 101。
 - 0.4.0 本轮边界：真实浏览器验证了本机发现与 TCP 不可达路径；**已验证 root 的远端免密成功路径只做了解析函数单测**，未在真实 VPS 重跑；面板开通与换密成功路径继续复用真机工具 execute。预检只读、不安装 Caddy、不改服务器。
-- 发布：`v0.3.0` 历史资产保留；0.4.0 发布状态由 GitHub Releases 记录。
-- GitHub Actions：本仓推送后由 [CI](.github/workflows/ci.yml) 记录实际状态；0.3.0 提交在 Node 24.22.3 运行全绿。
+- 发布：`v0.4.0` Release 已上线并上传 tarball；`gh release download v0.4.0` 复核 567373 bytes、SHA-256 `2E46D89AEADA18E010A035B2B40E76E2545DE2205ADAA878DFA583EC1F3D75A1`，与本地一致；`v0.3.0`、`v0.2.1` 历史资产保留。
+- GitHub Actions：0.4.0 功能提交的 [CI run 51971539347](https://github.com/cslkkl/dsh-remote-access/actions/runs/51971539347) 在 Node 24.22.3 上全绿：`npm ci`、语法、20 条冒烟、文档自检、格式检查。
 
 ## 待办
 
