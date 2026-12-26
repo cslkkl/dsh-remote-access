@@ -48,8 +48,8 @@ python check-markdown-links.py <项目目录> --fragments --refs
 - 面板 Host API 真机隔离验证：用合成状态文件（测试地址 203.0.113.10、无真实凭据）在隔离 profile 调 `POST /trust`，宿主 `configEditor` 实际把入口写入该隔离 profile 的 `cordis.patch.yml`，再次调用不重复写；`/state` 不返回合成 gateSecret/passwordHash/旧入口；未带宿主会话访问 `/dsh-remote-access/state` 返回 401；短密码 rotate 被拒绝、坏 JSON 返回 400。
 - 真机链路（历史验证）：手机经自建 VPS 反代打开 DSH 页面 200、WebSocket `/api/remote.mux` 101。
 - 0.8.0 本轮边界：实测范围为 Windows x64：DSH CLI Web `0.3.0-rc.4` 与官方签名 Desktop `0.4.0-rc.1`，未测 Linux/macOS Desktop、第三方社区 Electron 壳、真实公网手机/VPS 开通（未重新连接用户真实 VPS）。Desktop 正常关闭窗口实测能写停止标记不误拉起；Web 正常 Ctrl+C 历史用标记+结束验证，未自动化真实 Ctrl+C。重启守护不是 OS 服务，不保证电脑重启后自动布置；Desktop 重新拉起使用同 exe 默认参数并继承 env，实测 `DSH_HOME` 隔离 profile。手机聊天仍为本地交互演示。
-- 发布：`v0.7.0`、`v0.6.0`、`v0.5.0`、`v0.4.0`、`v0.3.0`、`v0.2.1` 历史资产保留；0.8.0 状态由 Releases 记录。
-- GitHub Actions：本仓推送后由 [CI](.github/workflows/ci.yml) 记录实际状态；0.7.0 及更早提交运行全绿。
+- 发布：`v0.8.0` Release 已上线并上传 tarball；`gh release download v0.8.0` 复核 758358 bytes、SHA-256 `5917C9DA4F2ECF862072964E93F69DAA1901294DBC047A400FECCF6F08057E89`，与本地一致；`v0.7.0`、`v0.6.0`、`v0.5.0`、`v0.4.0`、`v0.3.0`、`v0.2.1` 历史资产保留。
+- GitHub Actions：0.8.0 功能提交的 [CI run 51990058993](https://github.com/cslkkl/dsh-remote-access/actions/runs/51990058993) 在 Node 24.22.3 上全绿：`npm ci`、语法、21 条冒烟、文档自检、格式检查。
 
 ## 待办
 
