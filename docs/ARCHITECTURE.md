@@ -43,7 +43,7 @@ Caddy（服务器 :80 或 :443）
 | SSH 隧道 | 加密传输、把远端回环端口映射到本机                                 | 认证、授权、协议解析         |
 | 插件     | 生成配置与密码哈希、签 cookie、建/停/重连隧道、探活、状态持久化    | 实现 TLS/ACME、实现 bcrypt   |
 | Host API | `/dsh-remote-access/*` 脱敏状态、表单操作、自动维护 `trustedHosts` | 自己重做会话鉴权             |
-| Client   | 侧栏入口、主面板、实时虚拟手机预览、调用同源 Host API              | 直接访问 SSH、密钥或状态文件 |
+| Client   | 侧栏入口、主面板、可交互虚拟手机、调用同源 Host API                | 直接访问 SSH、密钥或状态文件 |
 | DSH 宿主 | 校验 cookie、Host/Origin 栅栏、提供页面与 API                      | 对外暴露、跨机可达性         |
 
 ## 0.3.x 的 DSH 专属面板
@@ -55,7 +55,7 @@ Caddy（服务器 :80 或 :443）
 - **自动检测**：`POST /preflight` 是无写入预检。它从本机发现 `ssh` 版本、`~/.ssh` 的 `id_ed25519`/`id_ecdsa`/`id_rsa`（只读 `.pub` 算 SHA256 指纹，不读取私钥正文）、宿主 `webServer.getOrigin()` 与本机 DSH 端口；用户填了 VPS 后先做 3 秒 TCP 探测，再 key-only SSH 只读输出 `id -u`、`/etc/os-release`、`command -v caddy` 与远端隧道监听状态。它不安装 Caddy、不改服务器、不提交密码、不写 `trustedHosts`。Client 在地址/端口/密钥变化后防抖并取消旧请求，自动回填检测到的默认密钥路径。
 - **密码边界**：面板只在 `POST /setup` 的当次 JSON 响应里把自动生成的明文密码交回已登录页面；不写状态、不进日志。请求中的明文密码同样不落日志。
 - **自动信任**：面板在 `setup` / `rotate` 成功后通过宿主 `configEditor.configuration()` 找 `connection` 行，用 `editRow` 仅追加缺少的 authority；已有项不重复写。宿主无 `configEditor`、行被关闭或更高层 overlay 覆盖时返回 `trust.available=false` 或 `error`，面板显示待加入并保留手工 YAML 路径。
-- **虚拟手机**：纯 React 状态驱动，四种逻辑屏幕宽度 360–412px，渲染登录挑战、开通中、已连接 DSH 移动首页或离线状态；它是表单/状态的实时预览，不是真实设备投屏，也不嵌入 iframe。真实面板在 ≤860px 断点切为单列布局且无横向溢出。
+- **可交互虚拟手机**：纯 React 状态驱动，四种逻辑屏幕宽度 360–412px，渲染登录挑战、开通中、已连接 DSH 移动首页/聊天或离线状态。屏幕内是真实 `button` / `input`，鼠标即手指：登录输入与主表单双向同步，登录按钮聚焦服务器或 `requestSubmit` 触发真实开通；连接胶囊打开详情抽屉并可跳真实入口，继续/新建会话与回车/发送按钮更新本地演示消息，离线按钮调用真实只读探活。消息只存在组件状态，不发给真实 DSH，不是真实设备投屏，也不嵌入 iframe。真实面板在 ≤860px 断点切为单列布局且无横向溢出。
 - **持久化补充**：状态文件新增保存 `sshKeyPath` 与 `localPort`，面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连；旧状态缺字段时回落配置默认值。
 
 ## 关键契约
@@ -130,7 +130,7 @@ Caddy（服务器 :80 或 :443）
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源）。
 - 专属面板只在带 DSH Web Client 的 profile 显示；无浏览器 profile 仍用 agent 工具。
-- 虚拟手机是状态驱动的实时预览，不是真实设备投屏或真实会话内容镜像。
+- 虚拟手机是可交互 UI 模拟器，不是真实设备投屏或真实会话内容镜像；继续/新建会话产生的消息仅为本地演示，真实操作通过「连接详情 → 打开真实入口」在新标签完成。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile。
 - 需要本机已运行 `dsh web` 并安装到该 profile，才随 DSH 自动拉隧道。
 - 通过 GitHub Release 的 tarball 或 Git 地址分发；公共 npm 的同名 `dsh-remote-access` 是另一个项目，本插件未发布到 npm。

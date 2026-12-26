@@ -36,23 +36,23 @@ python check-markdown-links.py <项目目录> --fragments --refs
 
 ## 验证快照
 
-- 本地门禁（0.4.0 自动检测版）：`npm run check` 11/11 文件语法通过且 Prettier 全绿；`npm run smoke` 20 条全过（含 Client 加载器、四机型、脱敏、自动信任 mock、`/preflight` 本地发现、远端探测成功/权限失败解析）；`check-docs` 扫描 20 个 Markdown 无问题；Markdown 链接校验 0 error / 0 warning；换行检查无不一致。
-- 打包与真实页面（2026-12-26，DSH 0.3.0-rc.4）：`dist/dsh-remote-access-0.4.0.tgz` 22 个文件、567373 bytes、SHA-256 `2E46D89AEADA18E010A035B2B40E76E2545DE2205ADAA878DFA583EC1F3D75A1`。全新 `DSH_HOME` 安装 v0.4.0 并冷启动 `dsh web`：面板自动显示真实 OpenSSH 版本、本机 `id_ed25519` 与 SHA256 指纹、实际 DSH 端口，并自动把私钥路径回填进表单；输入 `127.0.0.1:9` 后无需点击，防抖预检更新为「SSH 端口不可达」并提示检查地址/端口/安全组 22，虚拟手机同步新地址，无控制台错误。
-- 0.3.0 历史页面验证：真实隔离页面四机型切换、表单实时映射、390×844 单列无横向溢出、浅色与 `prefers-color-scheme: dark` 宿主 token 均通过；自动信任实际写入隔离 profile。0.4.0 新增检测区沿用同一 token/响应式规则，本轮重点回归自动检测逻辑。
+- 本地门禁（0.5.0 可交互手机版）：`npm run check` 11/11 文件语法通过且 Prettier 全绿；`npm run smoke` 20 条全过（Client 加载器、四机型、脱敏、自动信任 mock、`/preflight` 本地发现与解析）；`check-docs` 扫描 21 个 Markdown 无问题；Markdown 链接校验 0 error / 0 warning；换行检查无不一致。
+- 打包与真实页面（2026-12-27，DSH 0.3.0-rc.4）：`dist/dsh-remote-access-0.5.0.tgz` 22 个文件、575767 bytes、SHA-256 `C7FF4AFA2471742718DECC99516D4692FD18BC6F724D01ED21EAC959EA824AC2`。隔离 DSH Web 中实际用鼠标/键盘操作可交互手机：整机 `role=group` 且无 `aria-hidden`、按钮 cursor=pointer；手机用户名/密码输入与主表单双向同步（密码 input type=password）；空地址点登录会聚焦主 `#dra-vps`；填地址后变「开通并登录」，点击真实触发表单 submit（网络层在测试中被拦截并断言 payload 含手机输入的 alice/PhonePass123 与自动回填 keyPath）。连接状态用拦截的合成 `/state` 和 `/setup` 驱动，非真实 VPS。
+- 已连接手机交互回归：点「继续会话」进入示例聊天 2 条气泡；在手机输入框打字按 Enter 或鼠标点发送，均追加用户+说明性助手回复并清空输入；返回首页；点绿色连接胶囊打开连接详情抽屉，显示入口/用户/HTTP，关闭按钮生效；点「新建对话」进入空会话并自动聚焦输入框，再发送得到 2 条气泡；全程无控制台错误。0.4.0 真实自动检测、0.3.0 四机型/390px/深浅主题验证见 git 历史。
 - 面板 Host API 真机隔离验证：用合成状态文件（测试地址 203.0.113.10、无真实凭据）在隔离 profile 调 `POST /trust`，宿主 `configEditor` 实际把入口写入该隔离 profile 的 `cordis.patch.yml`，再次调用不重复写；`/state` 不返回合成 gateSecret/passwordHash/旧入口；未带宿主会话访问 `/dsh-remote-access/state` 返回 401；短密码 rotate 被拒绝、坏 JSON 返回 400。
 - 真机链路（历史验证）：手机经自建 VPS 反代打开 DSH 页面 200、WebSocket `/api/remote.mux` 101。
-- 0.4.0 本轮边界：真实浏览器验证了本机发现与 TCP 不可达路径；**已验证 root 的远端免密成功路径只做了解析函数单测**，未在真实 VPS 重跑；面板开通与换密成功路径继续复用真机工具 execute。预检只读、不安装 Caddy、不改服务器。
-- 发布：`v0.4.0` Release 已上线并上传 tarball；`gh release download v0.4.0` 复核 567373 bytes、SHA-256 `2E46D89AEADA18E010A035B2B40E76E2545DE2205ADAA878DFA583EC1F3D75A1`，与本地一致；`v0.3.0`、`v0.2.1` 历史资产保留。
-- GitHub Actions：0.4.0 功能提交的 [CI run 51971539347](https://github.com/cslkkl/dsh-remote-access/actions/runs/51971539347) 在 Node 24.22.3 上全绿：`npm ci`、语法、20 条冒烟、文档自检、格式检查。
+- 0.5.0 本轮边界：真实浏览器完整覆盖可交互手机各控件与真实表单提交触发，但 `/setup` 与连接状态使用拦截的合成响应；未对真实 VPS 重装 Caddy。手机里继续/新建/发送消息是本地演示，不调用真实 DSH；仅连接详情里的「打开真实入口」指向真实 URL。
+- 发布：`v0.4.0`、`v0.3.0`、`v0.2.1` 历史资产保留；0.5.0 状态由 Releases 记录。
+- GitHub Actions：本仓推送后由 [CI](.github/workflows/ci.yml) 记录实际状态；0.4.0 及更早提交运行全绿。
 
 ## 待办
 
 - [ ] 工具可见性：`apply()` 注册成功，但已存在的会话工具表不刷新；需重启并新开会话，未做热更新。
 - [ ] 只覆盖 Debian/Ubuntu：安装脚本走 `apt-get`。
-- [x] DSH 专属面板已交付：侧栏入口、整页表单、自动信任、状态/停隧道/换密、四机型虚拟手机实时预览。
+- [x] DSH 专属面板已交付：侧栏入口、整页表单、自动检测、自动信任、状态/停隧道/换密、四机型可交互虚拟手机。
 - [ ] 未发布到 npm：公共包名被另一项目占用，目前只走 GitHub Release / Git。
 - [ ] 静态预签 cookie 到期续签需使用者重新开通；面板自动信任依赖 `configEditor` 与未被更高层 patch 覆盖的 profile，失败时回退手工 YAML。
-- [ ] 虚拟手机是状态驱动预览而非真实设备投屏；已连接/开通中分支缺真实在线 VPS 自动化截图。
+- [ ] 虚拟手机是可交互 UI 模拟器而非真实设备投屏；继续/新建/发送消息为本地演示（明确标注），真实会话需从连接详情打开；已连接态自动化用拦截响应驱动，未对真实在线 VPS 截图。
 
 ## 活跃坑
 

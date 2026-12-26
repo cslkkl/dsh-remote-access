@@ -43,7 +43,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
 - **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可检测连接、断开隧道、加入信任列表、打开入口。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
-- **虚拟手机实时预览**：右侧虚拟手机会随表单输入和连接状态实时变化，见下一节。
+- **可交互的虚拟手机**：右侧虚拟手机随表单与连接状态实时变化，鼠标就是手指，屏幕内输入框、按钮和抽屉都可操作，见下一节。
 
 ### 自动检测配置
 
@@ -60,17 +60,17 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 
 自动预检在输入变化后约 0.75 秒防抖触发；修改时旧的请求会被取消。它是只读检查：不安装 Caddy、不写服务器配置、不提交密码、不修改宿主信任列表；真正写入只发生在点击「开通手机访问」或「加入信任列表」之后。使用修改后的服务器地址、用户、端口或密钥时会自动重新检测，也可点「重新检测」立即刷新。
 
-### 虚拟手机怎么映的
+### 交互式虚拟手机
 
-虚拟手机不是截图占位，而是随当前 React 状态实时渲染的移动端预览：
+虚拟手机不是截图，而是一台**鼠标即手指**的可交互模拟机：屏幕内的控件是真实 HTML `button` / `input`，点击、聚焦、输入、回车和发送都会产生与真实界面一致的反馈。整台手机不再是 `role="img"`，屏幕不再 `aria-hidden`，缩放后仍可正常点击与键盘操作。
 
-- 输入服务器地址、域名、用户名与密码时，手机浏览器地址栏、HTTPS 提示、登录用户名与密码圆点立即同步。
-- 点击「开通手机访问」期间，手机显示“正在建立安全通道”的进度画面。
-- 开通后隧道在线时，显示带已连接状态、会话入口和消息输入框的 DSH 手机界面。
-- 已配置但隧道离线时，显示“手机入口暂时离线”和重新启动 `dsh web` 的提示。
-- 可切换 **iPhone 15 Pro（393×852）**、**iPhone SE（375×667，小屏）**、**Android 360（360×800）**、**Pixel 8 Pro（412×915）**，每款使用自己的屏幕宽高、圆角、刘海/灵动岛/挖孔和缩放比例。
-
-它是表单与连接状态的实时预览，不是读取真实手机屏幕的投屏，也不会加载你的真实会话内容。真实 DSH 的移动端布局由宿主自身响应式界面负责；本面板在 390px 宽度下也会切成单列，表单不横向溢出。
+- **机型**：可切换 **iPhone 15 Pro（393×852）**、**iPhone SE（375×667，小屏）**、**Android 360（360×800）**、**Pixel 8 Pro（412×915）**，每款使用自己的屏幕宽高、圆角、刘海/灵动岛/挖孔和缩放比例。
+- **登录页**：用户名、密码是真实输入框，与左侧主表单双向同步；`type=password` 原生以圆点显示。点手机上的登录按钮：未填服务器时自动滚动并聚焦左侧「服务器地址」；填了服务器时按钮变成「开通并登录」，直接提交真实开通表单。配置有修改时显示「更新并登录」并走同一开通流程。
+- **开通中**：显示“正在建立安全通道”的进度画面，无虚假可点控件。
+- **已连接的 DSH 首页**：点顶部图标、DSH 在线标记或绿色连接胶囊会打开「连接详情」底部抽屉；点「继续会话」打开带示例消息的聊天；点「新建对话」打开空会话并自动聚焦输入框；点底部输入框可打字，回车或点圆形发送箭头都追加一条用户消息与一条说明性回复。所有消息只存在于这个本地交互演示中，不会发送到真实 DSH。
+- **聊天页**：左上返回箭头回到首页；发送后自动滚到底部；助手回复明确标注“交互演示，没有发送到真实 DSH”；顶部 DSH 标记仍可打开连接详情。「连接详情」展示手机入口、登录用户、访问方式，并提供「打开真实入口」在新标签打开实际链接，同时关闭抽屉。
+- **离线页**：点「重新检测连接」会真实调用宿主 `remote_status` 探活并刷新面板状态。
+- **鼠标/键盘反馈**：可点击元素使用 `cursor:pointer`、`touch-action` 默认与按下缩放；输入框有焦点边框；所有真实按钮可键盘聚焦。手机内部是跨域入口的交互模拟，不是远程投屏；真实会话仍由新标签页里的 DSH 处理。本面板在 390px 宽度下仍切成单列，表单不横向溢出。
 
 ### 自动加入宿主信任列表
 
@@ -121,10 +121,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.4.0/dsh-remote-access-0.4.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.5.0/dsh-remote-access-0.5.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.4.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-access 0.5.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -159,7 +159,7 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.4.0/dsh-remote-access-0.4.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.5.0/dsh-remote-access-0.5.0.tgz
 ```
 
 ### Git 标签
@@ -167,7 +167,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.4.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.5.0
 ```
 
 ### 源码目录
@@ -283,7 +283,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源），不覆盖其它 Linux 发行版或原生 Windows 服务器。
 - 专属面板依赖 DSH Web Client 与 `webServer` 服务；没有浏览器的 profile 仍可使用对话工具。
-- 虚拟手机是表单、连接状态与移动端界面的实时预览，不是远程投屏或真实设备镜像，不读取真实会话内容。
+- 虚拟手机是可交互 UI 模拟器，不是远程投屏或真实设备镜像。登录、开通、重新检测和打开真实入口作用于本机/真实链接；继续/新建会话与发送消息只更新本地演示，不读取或写入真实 DSH 会话。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile；不满足时仍需手工配置 `trustedHosts`。
 - 单机单服务器一组连接参数；轮换密码或用户名通过面板或 `remote_access_rotate`（必须新密码）完成。
 - 插件不在后台自动重签到期 cookie；插件不判断服务器所在地或域名备案状态。

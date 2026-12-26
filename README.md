@@ -19,7 +19,7 @@
 <p>
   在左侧栏打开「远程访问」，面板会先自动检测 OpenSSH、本机密钥、免密登录、服务器系统、Caddy 与隧道状态，并自动填好检测到的密钥路径。<br>
   填好 VPS 与登录方式后，面板自动配置 Caddy、密码门禁、反向 SSH 隧道，并把入口加入宿主信任列表。<br>
-  右侧的虚拟手机会实时映出当前填写内容与连接状态，还能切换 iPhone、小屏与 Android 机型检查移动端效果。
+  右侧的虚拟手机会实时映出当前填写内容与连接状态——鼠标就是手指：输入框、按钮、会话入口和连接详情都能直接点，还能切换 iPhone、小屏与 Android 机型。
 </p>
 
 </div>
@@ -32,7 +32,7 @@
 
 - **DSH 原生专属面板**：左侧栏固定入口 + 独立主页面，视觉继承 DSH 浅色/深色主题，不再只靠对话里的工具。
 - **自动检测配置，填前先体检**：打开面板自动发现本机 OpenSSH、`~/.ssh` 常用私钥与指纹并回填私钥路径；输入 VPS 后自动做只读预检：TCP/SSH 端口是否可达、key-only 免密登录、是否 root、服务器发行版、Caddy 是否已装、隧道端口是否监听、计划入口是否已受信任；失败直接给出对应修复提示。
-- **实时虚拟手机**：iPhone 15 Pro、iPhone SE、Android 360、Pixel 8 Pro 四款屏幕；表单里输入的地址、用户名、密码与 HTTPS 状态会立即映到手机登录页，开通后切换为 DSH 手机界面或离线状态。
+- **可交互的虚拟手机**：iPhone 15 Pro、iPhone SE、Android 360、Pixel 8 Pro 四款屏幕；鼠标即手指。登录页用户名/密码是真实输入框，与左侧表单双向同步，点「开通并登录」会直接提交真实表单；已连接后可点「继续会话 / 新建对话」、在手机里输入并发送消息体验交互演示、点返回、打开「连接详情」抽屉并跳到真实入口；离线画面可点「重新检测连接」。
 - **填写一次即可开通**：自动生成 16 位密码、调用 Caddy 生成 bcrypt 哈希、安装并回滚校验 Caddy 配置、建立 SSH 反向隧道，还会把入口并入宿主 `connection.trustedHosts`。
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
 - **只用自己的服务器**：本机主动外连建立 SSH 反向隧道，服务器入口只绑回环；没有公共中转，也不把本机 DSH 端口暴露到公网。
@@ -45,10 +45,10 @@
 ### 1. 安装并重启
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.4.0/dsh-remote-access-0.4.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.5.0/dsh-remote-access-0.5.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.4.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.5.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
 
@@ -71,7 +71,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 ### 3. 用手机打开
 
-手机浏览器打开面板显示的手机入口，输入登录用户名与密码即可进入 DSH。右侧虚拟手机在开通前预览登录页，开通后显示已连接的移动端 DSH 界面；隧道断开时显示离线状态。
+手机浏览器打开面板显示的手机入口，输入登录用户名与密码即可进入 DSH。右侧虚拟手机在开通前可直接输入并点按钮开通；开通后可点会话入口、发送本地演示消息或从连接详情打开真实入口；隧道断开时显示离线状态并可点重新检测。屏幕内的会话回复只用于交互演示，不会发送到真实 DSH。
 
 对话里的 `remote_access_*` 工具仍可使用，适合通过 agent 批量操作或排查问题。使用域名 HTTPS 时，把域名 A 记录指向 VPS 并在面板里填写域名即可。
 
