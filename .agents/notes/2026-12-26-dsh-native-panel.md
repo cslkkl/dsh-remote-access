@@ -1,0 +1,31 @@
+# 决策：用 DSH 原生主面板承载开通与实时虚拟手机（2026-12-26）
+
+状态：生效
+
+## 问题
+
+0.2 只有 Host 工具，使用者要在对话里让 agent 代填服务器信息，也不知道填完后手机界面是什么样。
+0.3 需要让普通用户在 DSH 里填一次就能用，并能直观看到不同手机尺寸下的入口状态。
+
+## 决策
+
+- Client 在 `sidebar.panellist` 注册固定入口，同时在 root 作用域 `main` 用同名 key 注册整页 React 面板；样式只用 DSH 主题 token，文案走 Client locale 中英词典。
+- Host 通过可选 `inject(['webServer'])` 注册受宿主 `auth: 'required'` 保护的 `/dsh-remote-access/*` API；操作直接调用既有工具 execute，状态单独输出脱敏快照。
+- 面板 `setup` / `rotate` 成功后用宿主 `configEditor.editRow` 幂等追加 `connection.trustedHosts`；失败时保留结果并给出待加入状态与手工路径。
+- 虚拟手机不嵌 iframe、不读取真实设备：用同一份 React 表单与连接状态实时渲染登录、开通中、已连接 DSH 首页或离线四种画面，支持四种屏幕规格。
+- Client 是不依赖构建的纯 JS 模块加载器 bundle，只 `require('react')`；状态文件新增保存 `sshKeyPath` 与 `localPort`，确保面板填的自定义私钥重启后仍生效。
+
+## 替代方案（强制）
+
+- **只在设置页放配置表单**：入口隐蔽，普通用户找不到；不提供虚拟手机与运行状态操作。否定。
+- **Host 另起独立 HTML 页面或 iframe**：拿不到宿主主题 token、locale 与浅/深切换，还绕开 React slot 生命周期。否定。
+- **做真实 iframe 投屏 / 远程桌面**：会把整份 DSH UI 在面板里再启动一遍，带来重复连接、认证与性能问题；也无法随表单草稿实时变化。改成状态驱动的同构预览。否定。
+- **虚拟手机用静态截图**：无法映出用户输入的地址、HTTPS、用户名、密码与在线/离线变化；改成实时组件。否定。
+- **面板另写一套 SSH / Caddy 逻辑**：与工具路径漂移，测试面翻倍；改调同一 execute。否定。
+- **引入 esbuild / TSX 构建链**：当前只有一个 Client 文件，手写原生 React 足够且保留零构建、零运行依赖；等规模增长再评估。否定。
+
+## 影响
+
+- 收益：安装后无需模型即可在面板开通；自动信任、一次性密码结果与实时手机预览都可见；对话工具仍可自动化。
+- 代价：Client bundle 手写 `React.createElement` 较冗长；改 UI 必须重启 DSH 并在真实页面回归。自动信任依赖宿主的 `configEditor` 与 profile 层未被覆盖。
+- 边界：虚拟手机是实时状态预览，不是真实手机投屏；主面板只在带 Web Client 的 profile 出现。

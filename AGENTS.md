@@ -2,7 +2,7 @@
 
 ## 全局规则（本项目特有）
 
-- 零运行时依赖是硬约束：清单不声明 `dependencies`，任何 `import` 都指向 `node:` 内置模块或本仓文件；`scripts/smoke.mjs` 会检查两者。发布包无编译步骤，`lib/` 即产物。
+- 零运行时依赖是硬约束：清单不声明 `dependencies`；Host 的任何 `import` 都指向 `node:` 内置模块或本仓文件；Client `lib/client/index.js` 是原生模块加载器纯 JS bundle，只从宿主模块表 `require('react')`，不 import 宿主 Client 包。`scripts/smoke.mjs` 会检查。发布包无编译步骤，`lib/` 即产物。
 - 不碰 DSH 宿主的认证实现，只复用它的 cookie 算法；算法一旦与 `dsh-client-connection/lib/index.js` 不一致就静默 401。
 - 面向用户的默认值走 `lib/config.js`，不写死在调用点。
 - 设计决策与依据 → [.agents/notes/](.agents/notes/)
@@ -30,24 +30,28 @@ python check-markdown-links.py <项目目录> --fragments --refs
 检查选择：
 
 - 改 `lib/*.js` → `npm run check` + `npm run smoke`。
+- 改 `lib/client/index.js` → `npm run check` + `npm run smoke`，并从打包 tarball 装进隔离 DSH Web，用浏览器核验侧栏入口、实时预览、390px 窄屏、浅/深主题与控制台错误。
 - 改文档 → `npm run check:docs` + 上面那条链接校验。
 - 改 `cordis.patch.yml` / `package.json` → `dsh --profile web --dump-config` 确认能合成。
 
 ## 验证快照
 
-- 本地门禁：`npm run check` 9/9 文件语法通过且 Prettier 全绿；`npm run smoke` 17 条全过；`npm run check:docs` 无问题；Markdown 链接校验 0 error / 0 warning；换行检查无不一致。
-- 打包与隔离安装（2026-12-26，DSH 0.3.0-rc.4）：`dist/dsh-remote-access-0.2.1.tgz` 15 个文件；在全新 `DSH_HOME` 用 `dsh plugin --profile web add <tgz>` 安装成功，`--dump-config` 合成出插件行，DSH 元数据读取器返回 `en` / `zh` 标题、描述与 SVG 图标；冷启动真实 `dsh web --no-open --port 0`，插件 `apply()` 写入执行日志。
+- 本地门禁（0.3.0 面板版）：`npm run check` 11/11 文件语法通过且 Prettier 全绿；`npm run smoke` 20 条全过（含 Client 模块加载器注册、四机型、状态脱敏、真实 `editRow` mock 自动信任）；`check-docs` 扫描 19 个 Markdown 无问题；Markdown 链接校验 0 error / 0 warning；换行检查无不一致。
+- 打包与真实页面（2026-12-26，DSH 0.3.0-rc.4）：`dist/dsh-remote-access-0.3.0.tgz` 22 个文件、542602 bytes、SHA-256 `2599E33048B25AEEBB658E34E93A86DBBFD402E8B5ECC6FDE1196042E9018875`；在全新 `DSH_HOME` 安装并冷启动真实 `dsh web`，侧栏出现「远程访问」，整页面板渲染 4 款虚拟手机，输入地址/域名/用户名/密码与切换 iPhone SE/Android 均实时更新预览；实际 390×844 视口单列无横向溢出；浅色与 `prefers-color-scheme: dark` 的宿主 token 均正常且无控制台异常。
+- 面板 Host API 真机隔离验证：用合成状态文件（测试地址 203.0.113.10、无真实凭据）在隔离 profile 调 `POST /trust`，宿主 `configEditor` 实际把入口写入该隔离 profile 的 `cordis.patch.yml`，再次调用不重复写；`/state` 不返回合成 gateSecret/passwordHash/旧入口；未带宿主会话访问 `/dsh-remote-access/state` 返回 401；短密码 rotate 被拒绝、坏 JSON 返回 400。
 - 真机链路（历史验证）：手机经自建 VPS 反代打开 DSH 页面 200、WebSocket `/api/remote.mux` 101。
-- 发布：公开仓库 [cslkkl/dsh-remote-access](https://github.com/cslkkl/dsh-remote-access) 的 `v0.2.1` Release 已上传 tarball；用 `gh release download` 下载后大小 29423 bytes、SHA-256 `51F9DF5659F4BAB9DDF7F6E5B64750C531CE85EBB97F9DF8E160345EDF0ECC85`，与本地包一致；该远端下载件在全新 `DSH_HOME` 安装并合成插件行成功。
-- GitHub Actions：[CI run 51942914838](https://github.com/cslkkl/dsh-remote-access/actions/runs/51942914838) 在 Node 24.22.3 上全绿：`npm ci`、语法、17 条冒烟、文档自检、格式检查；该运行的 `headSha` 对应 `v0.2.1` 标签提交。
+- 0.3.0 本轮边界：用合成状态验证离线/错误/信任与表单实时预览；面板开通与换密成功路径直接复用已在真机验证过的工具 execute，本轮未对真实 VPS 重新安装 Caddy；已连接手机首页与开通中动画分支只做代码/单元加载验证，未用真实在线隧道截图。
+- 发布：公开仓库 [cslkkl/dsh-remote-access](https://github.com/cslkkl/dsh-remote-access) 的历史 `v0.2.1` Release 与 0.3.0 发布状态见 Releases；旧版资产哈希 `51F9DF5659F4BAB9DDF7F6E5B64750C531CE85EBB97F9DF8E160345EDF0ECC85` 对应 0.2.1。
+- GitHub Actions：本仓推送后由 [CI](.github/workflows/ci.yml) 记录实际状态；历史上 0.2.1 的 Node 24.22.3 运行全绿。
 
 ## 待办
 
 - [ ] 工具可见性：`apply()` 注册成功，但已存在的会话工具表不刷新；需重启并新开会话，未做热更新。
 - [ ] 只覆盖 Debian/Ubuntu：安装脚本走 `apt-get`。
-- [ ] 无图形界面：全部操作依赖 agent 工具。
+- [x] DSH 专属面板已交付：侧栏入口、整页表单、自动信任、状态/停隧道/换密、四机型虚拟手机实时预览。
 - [ ] 未发布到 npm：公共包名被另一项目占用，目前只走 GitHub Release / Git。
-- [ ] 宿主 `connection.trustedHosts` 与静态预签 cookie 到期续签仍需使用者侧配合，插件未自动化。
+- [ ] 静态预签 cookie 到期续签需使用者重新开通；面板自动信任依赖 `configEditor` 与未被更高层 patch 覆盖的 profile，失败时回退手工 YAML。
+- [ ] 虚拟手机是状态驱动预览而非真实设备投屏；已连接/开通中分支缺真实在线 VPS 自动化截图。
 
 ## 活跃坑
 
@@ -57,4 +61,6 @@ python check-markdown-links.py <项目目录> --fragments --refs
 - **纯 Basic Auth 对 WebSocket 不可用**：升级请求不带凭据，401 反复触发认证挑战。当前只在首次登录用 `basic_auth`，后续靠 `dshgate` cookie；见 [当前方案](.agents/notes/2026-12-26-basic-auth-with-session-cookie.md) 与[历史依据](.agents/notes/2026-11-16-gate-cookie-over-basic-auth.md)。
 - **宿主信任列表必须包含手机入口**：Caddy 保留原始 Host；未把公网 IP/域名加入 `connection.trustedHosts` 时 `/api` 返回 403。
 - **npm 同名包不是本插件**：公共 npm 的 `dsh-remote-access` 由另一项目占用；只从 GitHub Release tarball、Git 地址或源码目录安装。
+- **Client 清单在 DSH 启动时计算**：只改浏览器刷新不加载新面板；升级或改 `dsh.client` / `lib/client/index.js` 后要重启 `dsh web`。
+- **面板状态接口必须保持脱敏**：`describePanelState` 只输出公开字段；不要把 `gateSecret`、`passwordHash`、cookie 或旧 `?k=` 入口加回 `/state`。自动信任改动 `connection` 行后依赖宿主 HMR，验证时看隔离 profile 的 `cordis.patch.yml`。
 - **`Get-NetTCPConnection` 在无管理员权限时把监听进程报成 PID 0**，据此判断"端口是否被占用"会误判并重复启动。用真实 TCP 连接探活。

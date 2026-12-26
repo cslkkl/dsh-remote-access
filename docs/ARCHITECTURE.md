@@ -11,7 +11,7 @@
 3. 浏览器不依赖进程级启动令牌：插件从宿主凭证文件派生预签名 cookie，由 Caddy 反代注入。
 4. 第三方安装不需要手工改服务器 Caddyfile 才能用：插件只维护自己的片段文件，并在校验失败时回滚。
 
-## 数据流（0.2.x 密码门禁）
+## 数据流（0.3.x 密码门禁）
 
 ```
 外部浏览器
@@ -37,12 +37,25 @@ Caddy（服务器 :80 或 :443）
 
 ## 模块职责
 
-| 层       | 只负责                                                          | 不负责                     |
-| -------- | --------------------------------------------------------------- | -------------------------- |
-| Caddy    | TLS、密码挑战、会话 cookie、反代、头注入                        | 认证算法实现、管理宿主凭据 |
-| SSH 隧道 | 加密传输、把远端回环端口映射到本机                              | 认证、授权、协议解析       |
-| 插件     | 生成配置与密码哈希、签 cookie、建/停/重连隧道、探活、状态持久化 | 实现 TLS/ACME、实现 bcrypt |
-| DSH 宿主 | 校验 cookie、Host/Origin 栅栏、提供页面与 API                   | 对外暴露、跨机可达性       |
+| 层       | 只负责                                                             | 不负责                       |
+| -------- | ------------------------------------------------------------------ | ---------------------------- |
+| Caddy    | TLS、密码挑战、会话 cookie、反代、头注入                           | 认证算法实现、管理宿主凭据   |
+| SSH 隧道 | 加密传输、把远端回环端口映射到本机                                 | 认证、授权、协议解析         |
+| 插件     | 生成配置与密码哈希、签 cookie、建/停/重连隧道、探活、状态持久化    | 实现 TLS/ACME、实现 bcrypt   |
+| Host API | `/dsh-remote-access/*` 脱敏状态、表单操作、自动维护 `trustedHosts` | 自己重做会话鉴权             |
+| Client   | 侧栏入口、主面板、实时虚拟手机预览、调用同源 Host API              | 直接访问 SSH、密钥或状态文件 |
+| DSH 宿主 | 校验 cookie、Host/Origin 栅栏、提供页面与 API                      | 对外暴露、跨机可达性         |
+
+## 0.3.x 的 DSH 专属面板
+
+- **位置**：Client 半端在 `sidebar.panellist` 注册 `id=dsh-remote-access` 的固定入口，并在 root 作用域 `main` keyed slot 用同名 key 注册整页组件。宿主负责面板选择、折叠、键盘和路由；插件不替换应用根，也不操作兄弟 DOM。
+- **样式**：原生 React 组件，不 import 宿主 Client 包；只用 `--dsw-alias-*` 主题 token、状态色和自绘 SVG。设备边框与品牌渐变属于预览 artwork。所有文案走 Client `locale` 的 `zh` / `en` 词典。
+- **Host API**：`lib/panel-api.js` 通过可选 `ctx.inject(['webServer'])` 注册 `/dsh-remote-access` prefix 路由，`auth: 'required'` 复用宿主鉴权。没有 `webServer` 的 profile 只跳过面板 API，四个 agent 工具照常注册。
+- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现，避免面板与对话走两套逻辑。
+- **密码边界**：面板只在 `POST /setup` 的当次 JSON 响应里把自动生成的明文密码交回已登录页面；不写状态、不进日志。请求中的明文密码同样不落日志。
+- **自动信任**：面板在 `setup` / `rotate` 成功后通过宿主 `configEditor.configuration()` 找 `connection` 行，用 `editRow` 仅追加缺少的 authority；已有项不重复写。宿主无 `configEditor`、行被关闭或更高层 overlay 覆盖时返回 `trust.available=false` 或 `error`，面板显示待加入并保留手工 YAML 路径。
+- **虚拟手机**：纯 React 状态驱动，四种逻辑屏幕宽度 360–412px，渲染登录挑战、开通中、已连接 DSH 移动首页或离线状态；它是表单/状态的实时预览，不是真实设备投屏，也不嵌入 iframe。真实面板在 ≤860px 断点切为单列布局且无横向溢出。
+- **持久化补充**：状态文件新增保存 `sshKeyPath` 与 `localPort`，面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连；旧状态缺字段时回落配置默认值。
 
 ## 关键契约
 
@@ -81,7 +94,7 @@ Caddy（服务器 :80 或 :443）
 - 部署前把原文件备份到 `/etc/caddy/.dsh-remote-access-backup/`；`caddy validate` 或重载失败时自动回滚。
 - 站点片段**不能包含全局选项块**，否则 import 到已有全局块的 Caddyfile 会冲突。
 - https + 域名由 Caddy 自动申请公开证书；不再强制 `tls internal`。无域名时是明文 HTTP；能否签发公开证书取决于域名解析与服务器网络环境。
-- 插件不改宿主 `connection.trustedHosts`：Caddy 默认保留原始 Host，使用者必须把公网入口写进宿主信任列表，否则 `/api` 与 WebSocket 的 Host/Origin 栅栏返回 403。
+- Caddy 默认保留原始 Host，公网入口必须在宿主 `connection.trustedHosts` 中，否则 `/api` 与 WebSocket 的 Host/Origin 栅栏返回 403。走面板时由 Host API 自动并入；纯对话工具路径与自动写入失败时仍按指南手工配置。
 
 ### 隧道生命周期
 
@@ -92,13 +105,13 @@ Caddy（服务器 :80 或 :443）
 
 ## 为什么是这些技术选择
 
-| 选择                | 替代方案                   | 取舍                                                         |
-| ------------------- | -------------------------- | ------------------------------------------------------------ |
-| Caddy               | nginx + certbot            | 单二进制、声明式 HTTPS、validate 现成、配置可片段化          |
-| SSH 反向隧道        | frp / nps                  | 系统自带、无本机额外安装；每个用户需自己的服务器             |
-| basic_auth + cookie | 纯 Basic Auth / 静态 `?k=` | 密码可改可记、不暴露 URL；WebSocket 靠 cookie 通过           |
-| 预签名 cookie       | 启动 token                 | token 每次重启变，外部设备无法长期持有                       |
-| 零运行时依赖        | schemastery 等             | 只 import `node:` 内置模块和本仓文件，tgz 安装无额外依赖问题 |
+| 选择                | 替代方案                   | 取舍                                                                                                                             |
+| ------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Caddy               | nginx + certbot            | 单二进制、声明式 HTTPS、validate 现成、配置可片段化                                                                              |
+| SSH 反向隧道        | frp / nps                  | 系统自带、无本机额外安装；每个用户需自己的服务器                                                                                 |
+| basic_auth + cookie | 纯 Basic Auth / 静态 `?k=` | 密码可改可记、不暴露 URL；WebSocket 靠 cookie 通过                                                                               |
+| 预签名 cookie       | 启动 token                 | token 每次重启变，外部设备无法长期持有                                                                                           |
+| 零运行时依赖        | schemastery / 前端构建框架 | Host 只 import `node:` 与仓内文件；Client 是原生模块加载器包裹的纯 JS，只从宿主模块表 `require('react')`，tgz 安装无额外运行依赖 |
 
 ## 防错清单
 
@@ -109,11 +122,15 @@ Caddy（服务器 :80 或 :443）
 - [ ] 隧道端口仍只绑回环？
 - [ ] 卸载清理隧道子进程；stop 后不自动重连？
 - [ ] `npm pack --dry-run` 包含 `cordis.patch.yml`？
+- [ ] Client bundle 仍能通过 `window.__ModuleLoader__.load({id:'dsh-remote-access',...})` 加载，且只 require `react`？
+- [ ] 面板状态响应仍不含哈希、cookie 与旧入口密钥？自动信任写入是否只追加且幂等？
 
 ## 已知边界
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源）。
-- 没有图形界面；开通/改密码通过 agent 工具。
+- 专属面板只在带 DSH Web Client 的 profile 显示；无浏览器 profile 仍用 agent 工具。
+- 虚拟手机是状态驱动的实时预览，不是真实设备投屏或真实会话内容镜像。
+- 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile。
 - 需要本机已运行 `dsh web` 并安装到该 profile，才随 DSH 自动拉隧道。
 - 通过 GitHub Release 的 tarball 或 Git 地址分发；公共 npm 的同名 `dsh-remote-access` 是另一个项目，本插件未发布到 npm。
 - 反代注入的宿主 cookie 是静态预签值，默认 30 天；到期后需要重新 `setup` 续签（或用新密码调用 `rotate` 一并换密重签），插件不会在后台自动重签。

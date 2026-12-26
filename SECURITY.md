@@ -31,6 +31,9 @@ dsh-remote-access 把本机 DSH 的访问能力带到手机浏览器，安全边
 - 密码只保存 bcrypt 哈希；明文经 SSH stdin 发往服务器端 `caddy hash-password`。
 - `remote_access_rotate` 必须携带新密码，同时重签哈希与 cookie；只换 cookie 不会撤销浏览器已缓存的 Basic 凭据。
 - 隧道远端监听只绑服务器回环 `127.0.0.1`，本机 DSH 保持回环监听。
+- 0.3 起的 DSH 面板通过同源 `/dsh-remote-access/*` 接口操作，Web 路由 `auth: 'required'` 复用宿主登录与会话鉴权；未认证请求返回 401。状态接口不返回 `gateSecret`、`passwordHash`、签名 cookie、旧 `?k=` 入口或私钥文件内容。
+- 自动生成的明文密码只在当前已登录面板的当次 `setup` 响应里返回；明文不写状态文件、不进日志。面板申请自动信任时只向 `connection.trustedHosts` 追加缺少的入口 authority，不覆盖其它宿主要配置。
+- 虚拟手机由本地 React 状态实时渲染，不发网络请求到真实手机，也不嵌入 iframe 或读取真实会话内容。
 
 ## 已知设计取舍
 
@@ -39,6 +42,7 @@ dsh-remote-access 把本机 DSH 的访问能力带到手机浏览器，安全边
 - 插件以当前用户权限运行，并需要读取本机 DSH 凭据文件与操作 SSH 客户端；只从官方仓库 Release、Git 标签或审阅过的源码安装。
 - 插件只支持 Debian/Ubuntu 服务器与明文 HTTP 的本机 DSH 回环后端；宿主 `connection.trustedHosts` 与 `cookieMaxAgeDays` 需按指南配置。
 - npm 上同名 `dsh-remote-access` 是别的项目，与本仓无关；本仓通过 GitHub Release tarball 或 Git 地址分发。
+- 面板接口信任宿主 Web 鉴权与运行本机插件的用户；屏幕共享、公共电脑或恶意本机进程可读取页面里当次显示的密码与表单内容，需自行保护本机会话。
 
 ## 加固建议
 

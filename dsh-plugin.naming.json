@@ -17,6 +17,6 @@
     "skillProviders": [],
     "events": [],
     "settingsNamespaces": [],
-    "routes": []
+    "routes": [{ "kind": "prefix", "path": "/dsh-remote-access" }]
   }
 }

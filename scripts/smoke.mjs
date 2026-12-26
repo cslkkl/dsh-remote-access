@@ -13,12 +13,14 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
 
 const mod = await import('../lib/index.js')
 const config = await import('../lib/config.js')
 const cookie = await import('../lib/cookie-sign.js')
 const caddy = await import('../lib/caddy.js')
 const state = await import('../lib/state.js')
+const panelApi = await import('../lib/panel-api.js')
 const root = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
@@ -49,6 +51,8 @@ check('包清单声明 DSH bundle，且与插件入口名一致', () => {
   const patch = readFileSync(join(root, pkg.dsh.bundle.patch), 'utf8')
   assert.match(patch, new RegExp(`^\\s*name:\\s*['"]?${pkg.name}['"]?\\s*$`, 'mu'))
   assert.equal(pkg.exports?.['./package.json'], './package.json')
+  assert.equal(pkg.exports?.['./client'], './lib/client/index.js')
+  assert.equal(pkg.dsh?.client?.platform, 'web')
 })
 
 check('图标、MIT 许可证与双语元数据可随包分发', () => {
@@ -209,6 +213,100 @@ check('自动生成的密码足够长且只用易辨认字符', () => {
   assert.notEqual(a, b)
 })
 
+check('Client bundle 可在 DSH 模块加载器协议下注册主面板与侧栏入口', () => {
+  let definition
+  const sandbox = {
+    window: {
+      __ModuleLoader__: {
+        load(value) {
+          definition = value
+        },
+      },
+    },
+    console,
+  }
+  vm.runInNewContext(readFileSync(join(root, 'lib/client/index.js'), 'utf8'), sandbox, {
+    filename: 'client/index.js',
+  })
+  assert.equal(definition?.id, pkg.name)
+  assert.equal(typeof definition.factory, 'function')
+  const ReactStub = {
+    createElement: () => null,
+    useState: (value) => [value, () => {}],
+    useEffect: () => {},
+    useRef: (value) => ({ current: value }),
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+  }
+  const plugin = definition.factory((name) => {
+    assert.equal(name, 'react')
+    return ReactStub
+  })
+  assert.deepEqual(Array.from(plugin.inject), ['slots', 'locale'])
+  const registrations = []
+  const dictionaries = {}
+  const cleanups = []
+  plugin.apply({
+    locale: {
+      register(namespace, values) {
+        dictionaries[namespace] = values
+        return () => {}
+      },
+      bind: () => (key) => `t:${key}`,
+    },
+    slots: {
+      inject: (_name, factory) => factory(),
+      register: (options, component) => {
+        registrations.push({ options, component })
+        return () => {}
+      },
+    },
+    effect: (factory) => {
+      const cleanup = factory()
+      if (typeof cleanup === 'function') cleanups.push(cleanup)
+    },
+  })
+  assert.deepEqual(
+    registrations.map((item) => [item.options.name, item.options.id || item.options.key]).sort(),
+    [
+      ['main', 'dsh-remote-access'],
+      ['sidebar.panellist', 'dsh-remote-access'],
+    ],
+  )
+  const entry = registrations.find((item) => item.options.name === 'sidebar.panellist')
+  assert.equal(entry.options.label(), 't:entry')
+  const dict = dictionaries['dsh-remote-access']
+  assert.deepEqual(Object.keys(dict.zh).sort(), Object.keys(dict.en).sort())
+  assert.ok(Object.keys(dict.zh).length > 80)
+  const deviceWidths = plugin.__test.DEVICES.map((item) => item.w)
+  assert.ok(Math.min(...deviceWidths) <= 360 && Math.max(...deviceWidths) >= 412)
+  assert.ok(plugin.__test.DEVICES.some((item) => item.h < 700))
+  for (const cleanup of cleanups) cleanup()
+})
+
+check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () => {
+  assert.equal(
+    panelApi.targetAuthority({ scheme: 'http', publicPort: 80, vpsHost: '203.0.113.10' }),
+    '203.0.113.10',
+  )
+  assert.equal(
+    panelApi.targetAuthority({
+      scheme: 'https',
+      publicPort: 443,
+      domain: 'dsh.example.com',
+      vpsHost: '203.0.113.10',
+    }),
+    'dsh.example.com',
+  )
+  assert.equal(
+    panelApi.targetAuthority({ scheme: 'http', publicPort: 8080, vpsHost: '203.0.113.10' }),
+    '203.0.113.10:8080',
+  )
+  assert.equal(panelApi.matchesTrusted(['203.0.113.10'], '203.0.113.10'), true)
+  assert.equal(panelApi.matchesTrusted(['dsh.example.com'], 'dsh.example.com:8443'), true)
+  assert.equal(panelApi.matchesTrusted(['other.example.com'], 'dsh.example.com'), false)
+})
+
 /** 异步检查，用于需要真实子进程或等待应用初始化的用例。 */
 async function checkAsync(name, fn) {
   try {
@@ -221,6 +319,96 @@ async function checkAsync(name, fn) {
     process.exitCode = 1
   }
 }
+
+await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状态不泄漏密钥', async () => {
+  const stateValue = {
+    configured: true,
+    tunnelAlive: true,
+    vpsHost: '203.0.113.10',
+    domain: '',
+    scheme: 'http',
+    publicPort: 80,
+  }
+  const connectionRow = {
+    entry: { options: { id: 'connection' } },
+    inherited: { trustedHosts: ['existing.example.com'] },
+    override: {},
+    entryConfig: {},
+  }
+  let edits = 0
+  const editor = {
+    configuration: () => [
+      {
+        ...connectionRow,
+        entry: {
+          ...connectionRow.entry,
+          options: { ...connectionRow.entry.options, config: connectionRow.entryConfig },
+        },
+      },
+    ],
+    async editRow(entry, change) {
+      edits += 1
+      const next = change(
+        { ...connectionRow.inherited, ...connectionRow.entryConfig },
+        connectionRow.inherited,
+      )
+      connectionRow.entryConfig = next
+    },
+  }
+  let route
+  panelApi.registerPanelApi(
+    {
+      get: (name) => (name === 'configEditor' ? editor : undefined),
+      effect: (factory) => factory(),
+      webServer: {
+        register: (value) => {
+          route = value
+          return () => {}
+        },
+      },
+      logger: { error() {} },
+    },
+    {
+      describeState: async () => ({ ...stateValue }),
+      setup: async () => ({ ok: true }),
+      status: async () => ({ configured: true, tunnelAlive: true, remoteListening: true, notes: [] }),
+      stop: async () => ({ stopped: true }),
+      rotate: async () => ({ ok: true }),
+    },
+  )
+  assert.equal(route.auth, 'required')
+  const call = async (method, url) => {
+    let text = ''
+    const response = {
+      statusCode: 0,
+      headers: {},
+      headersSent: false,
+      setHeader(key, value) {
+        this.headers[key] = value
+      },
+      end(chunk) {
+        text += chunk || ''
+        this.headersSent = true
+      },
+    }
+    await route.handler({ method, url }, response)
+    return { status: response.statusCode, body: JSON.parse(text) }
+  }
+  const before = await call('GET', '/dsh-remote-access/state')
+  assert.equal(before.status, 200)
+  assert.equal(before.body.trust.trusted, false)
+  for (const forbidden of ['passwordHash', 'gateSecret', 'password', 'cookie']) {
+    assert.equal(JSON.stringify(before.body).includes(`"${forbidden}"`), false, `state 泄漏字段 ${forbidden}`)
+  }
+  const trust = await call('POST', '/dsh-remote-access/trust')
+  assert.equal(trust.status, 200)
+  assert.equal(trust.body.ok, true)
+  assert.equal(edits, 1)
+  assert.deepEqual(connectionRow.entryConfig.trustedHosts, ['existing.example.com', '203.0.113.10'])
+  const again = await call('POST', '/dsh-remote-access/trust')
+  assert.equal(again.body.ok, true)
+  assert.equal(edits, 1, '已信任时不应重复写宿主配置')
+})
 
 await checkAsync('缺少 ssh 客户端时子进程错误被接管，不拖垮宿主', async () => {
   const home = await mkdtemp(join(tmpdir(), 'dsh-ra-smoke-'))

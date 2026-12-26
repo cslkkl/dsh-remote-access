@@ -15,6 +15,7 @@
 
 - `2026-11-16-gate-cookie-over-basic-auth` — 为什么门禁用 cookie 而不是 Basic Auth
 - `2026-12-26-basic-auth-with-session-cookie` — 当前为什么用 Basic Auth 首次登录 + 会话 cookie 放行 WebSocket
+- `2026-12-26-dsh-native-panel` — 为什么用 DSH 原生主面板与状态驱动虚拟手机，而不是 iframe 或独立页面
 - `2026-11-16-pre-signed-cookie-over-launch-token` — 为什么自己签 cookie 而不是用启动 token
 - `2026-11-16-zero-runtime-dependencies` — 为什么不用 Schemastery
 - `2026-11-16-mainland-hosting-domain-blocking` — 境内服务器对未备案域名的拦截实测
