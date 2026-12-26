@@ -115,6 +115,14 @@ Caddy（服务器 :80 或 :443）
 - **退避**：新子进程运行满 60 秒后重置；不足 60 秒再次退出则指数退避 1s→2s→…→60s 上限，防止启动即崩溃的忙循环。
 - **关闭语义**：`stopSupervisor` 只结束守护 PID 并删除状态/标记，不杀当前 DSH 子进程；若当前 DSH 本身由守护启动，它成为普通独立进程继续服务。守护不是 OS 服务，不保证跨电脑重启自动布置，需先启动一次 DSH。
 
+### 已登录设备审计（`lib/audit.js`、`/sessions`）
+
+- **观测点在 Caddy 门禁之后**：站点片段添加 JSON access log，写到 `/var/log/caddy/dsh-remote-access-access.log`，2mb 轮转保留3份/168h；部署脚本确保 `/var/log/caddy` 属主 caddy、权限750。Caddy 只记录通过 `basic_auth` 或有效 `dshgate` 后进入下游的请求；401 拒绝被 `parseCaddyAccessLog` 忽略。日志不读取 Cookie/Authorization 值。
+- **解析与身份**：Host `listSessions` 通过已有 SSH 只读 tail 4000 行，提取 remote_ip/User-Agent/ts/status/method/uri，按 `SHA-256(ip+"\\n"+UA).slice(0,16)` 聚合；UA 零依赖识别 Chrome/Edge/Safari/Firefox/微信/华为等与 iOS/Android/HarmonyOS/Windows/macOS/Linux。首次发现、最近活动、请求计数、最后路径、在线≤90s。未知 UA 保守显示未知。
+- **本地名单**：`$DSH_HOME/dsh-remote-access/devices.json` 原子写入，合并日志观察值时保留最早 firstSeen、累加请求、保留人工 trusted/trustedAt。`GET /sessions` 返回摘要；`POST /sessions/trust` 只接受16位hex id与布尔，仅改本机 trusted；`POST /sessions/setup` 复用原 gateSecret/passwordHash 重新签 DSH cookie 并部署新片段，平滑重载。
+- **前端告警**：配置完成后每20s及手动刷新 `/sessions`；`unknownCount>0` 渲染红色 alert 与「更换密码并下线全部设备」入口（打开现有 rotate 表单）。打开期间检测到新的未确认设备 ID 时弹 warn Notice。
+- **不是认证替换**：原 Caddy basic_auth + 静态 dshgate cookie 与预签名 DSH cookie 方案保持不变，审计是旁路只读观测。IP+UA 可碰撞/变化，trusted 仅用于告警分类，不控制放行；单设备强制下线不在本轮模型内，整体撤销继续靠 rotate 轮换 gateSecret/密码/DSH cookie。
+
 ## 为什么是这些技术选择
 
 | 选择                | 替代方案                   | 取舍                                                                                                                             |

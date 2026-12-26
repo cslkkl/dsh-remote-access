@@ -37,6 +37,7 @@
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
 - **随 DSH 启动自动连接开关**：在「当前连接」卡片里一键切换并持久保存。开启时下次打开本机 DSH 自动拉起隧道；关闭后下次启动保持不连接，当前已在运行的隧道不变，可手动断开。再打开开关会立即恢复当前会话的托管连接。
 - **DSH 意外退出后自动重启**：同一卡片提供第二个持久开关。开启后由脱离 DSH 生命周期的外部守护进程监视当前 DSH；Web 模式用原 Node/CLI 参数重新拉起 `dsh web`，Desktop 模式用同一官方可执行文件重新打开真实应用窗口并继承原 `DSH_HOME` 与 profile。被强制结束、崩溃或意外退出后自动恢复，面板显示守护状态与已重启次数；正常关闭窗口/Ctrl+C 留停止标记，不会又被拉起，快速崩溃指数退避。
+- **已登录设备审计与新设备警告**：Caddy JSON 访问日志按来源 IP + User-Agent 聚合出每台通过手机入口认证的浏览器，显示客户端/系统、在线或离线、首次发现、最近活动、请求次数与最后路径。新设备默认标为「新设备待确认」，面板红色告警并给出「更换密码并下线全部设备」入口；确认是自己的设备后可标为可信，后续新出现的未知设备会自动警告。只读取访问日志，不读取 Cookie/Authorization，审计记录只保存在本机。
 - **只用自己的服务器**：本机主动外连建立 SSH 反向隧道，服务器入口只绑回环；没有公共中转，也不把本机 DSH 端口暴露到公网。
 - **零运行时依赖，Web 与桌面实机已验证**：纯 Node ESM 与原生 React 模块加载器，无编译步骤、无第三方运行包；页面与 WebSocket 在手机经自建服务器访问已跑通，官方 Desktop 实际进程也加载同一面板与虚拟手机。
 
@@ -49,22 +50,26 @@
 **DSH Web**：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.10.0/dsh-remote-access-0.10.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.9.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.10.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
 
 **DSH Desktop**：先打开一次官方桌面应用初始化 `desktop` profile，然后完全退出；在应用内插件管理安装本 Release，或调用 Desktop 自带 CLI 安装（下面的 `<DESKTOP>` 换成实际安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.10.0/dsh-remote-access-0.10.0.tgz
 ```
 
 重新打开 Desktop，左侧栏同样出现 **远程访问**。Desktop 的 Host 回环端口由系统随机分配，面板状态会返回 `runtime.kind="desktop"` 与实际端口，隧道自动跟随，不写死 `3080`。
 
 ![在官方 DSH Desktop 0.4.0-rc.1 中打开的真实远程访问面板](assets/desktop-panel.png)
+
+登录设备审计（展示用保留 IP 样例）：
+
+![已登录设备审计：新设备告警、在线状态与可信标记](assets/audit-panel.png)
 
 > [!NOTE]
 > npm 公共仓库的同名包 `dsh-remote-access` 是另一个项目。本插件通过上面的 GitHub Release 或 Git 地址分发，不要用裸包名安装。
@@ -93,6 +98,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 - 登录密码等同于这台电脑的远程操作权限；保存好自动生成的密码，建议随后用面板「更换密码」换成自己更强的密码。
 - 手机丢失或密码泄露：在面板里更换密码，必须输入与旧密码不同的新密码；旧密码、旧 cookie 与已登录设备随即失效。
+- 定期看「已登录设备审计」：只统计通过手机入口认证的浏览器，不显示本机直连。新设备默认红色告警，确认是自己的设备后才标记可信；不认识就立刻换密下线全部设备。IP+UA 只用于审计提醒，不是单独的设备令牌。
 - 没有域名时是明文 HTTP，只适合在可信网络中做首次验证；长期使用建议配置域名与 HTTPS。
 - 服务器安全组只放行 SSH 与对外 Web 端口；`18080` 只监听服务器回环，不需要开放。插件只支持 Debian/Ubuntu 服务器。
 - 隧道随 `dsh web` 进程生命周期，DSH 退出即断；反代注入的宿主 cookie 默认 30 天，到期在面板重新开通即可续签。

@@ -19,6 +19,7 @@
 - 0.7 加 `autoRestart`（默认 false）与独立 `lib/supervisor.js`：Host 用 detached 隐藏后台进程监视当前 DSH PID，意外退出后以相同 Node/CLI 参数重启；正常清理写停止标记，避免 Ctrl+C 后又被拉起。通过 `supervisor.json` 汇报 PID/重启次数/退避。关闭只停守护，不强杀当前 DSH。隔离实测强制结束父 DSH 后新 PID 以原参数启动，停止标记后不再重启。
 - 0.8 适配官方 DSH Desktop 0.4.0-rc.1：ENGINES 扩为 `^0.3.0-rc.4 || ^0.4.0-rc.1`。Desktop Host 是官方 exe 的 Electron RunAsNode 子进程（`process.ppid` 为 GUI 主进程），每次启动随机回环端口，`getOrigin()` 自动覆盖隧道 `localPort`。守护 desktop 模式用同一 exe 的 RunAsNode 跑 supervisor，监视 GUI 主进程，重启时移除 `ELECTRON_RUN_AS_NODE` 且 `windowsHide:false` 恢复真实窗口。官方签名安装器解出到临时目录的隔离实测覆盖真实面板、虚拟手机鼠标交互、强制退出后新主进程/窗口/Host 恢复、正常关闭不再拉起；正式发布包需再次打包验证。
 - 0.9 把虚拟手机收敛为三台 2026 旗舰真机样本：iPhone 18 Pro Max（iOS 27，6.9″ 2868×1320，暖钛中框+更小灵动岛）、小米 18 Pro Max（Android 17·澎湃OS 4，6.9″ 2624×1208，蓝银直边+中置挖孔）、华为 Mate 90 Pro Max（HarmonyOS 7.0，6.9″ 2848×1320，玫瑰金/深棕中框+中置挖孔）。规格参考 Apple 技术规格、小米台湾规格/发布报道、华为官网规格；不声称运行真实固件，只做零依赖高保真外观/状态栏/地址栏/壁纸/触控模拟。三台沿用同一可交互状态机，标签压到一行。
+- 0.10 加已登录设备审计：不替换 basic_auth/dshgate 认证，只在 Caddy 站点加 JSON access log，旁路读取并聚合越过401门禁的 remote_ip+UA。本机 devices.json 保留 firstSeen/lastSeen/requests/trusted；新设备红警及新 ID 通知；rotate 仍是强制所有设备下线的唯一机制，trusted 只分类告警不是认证令牌。既有状态通过 /sessions/setup 平滑更新片段，不改密码/门禁值。Caddy 2.11.9 validate 新配置通过。
 - Client 是不依赖构建的纯 JS 模块加载器 bundle，只 `require('react')`；状态文件新增保存 `sshKeyPath` 与 `localPort`，确保面板填的自定义私钥重启后仍生效。
 
 ## 替代方案（强制）

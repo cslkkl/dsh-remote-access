@@ -23,6 +23,7 @@ const caddy = await import('../lib/caddy.js')
 const state = await import('../lib/state.js')
 const panelApi = await import('../lib/panel-api.js')
 const supervisor = await import('../lib/supervisor.js')
+const audit = await import('../lib/audit.js')
 const root = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
@@ -453,6 +454,20 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
         stateValue.supervisor = { active: enabled, pid: enabled ? 4242 : null, restarts: 0 }
         return { enabled, supervisor: stateValue.supervisor, error: '' }
       },
+      listSessions: async () => ({
+        ok: true,
+        audit: {
+          ready: true,
+          total: 1,
+          unknownCount: 1,
+          devices: [{ id: '0123456789abcdef', trusted: false }],
+        },
+      }),
+      setDeviceTrust: async (id, trusted) => ({
+        ok: true,
+        audit: { ready: true, total: 1, unknownCount: trusted ? 0 : 1, devices: [{ id, trusted }] },
+      }),
+      deployAudit: async () => ({ ok: true, auditDeployedAt: '2026-12-27T00:00:00.000Z' }),
     },
   )
   assert.equal(route.auth, 'required')
@@ -511,6 +526,63 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
   assert.equal(restartOn.body.state.supervisor.active, true)
   const restartBad = await call('POST', '/dsh-remote-access/auto-restart', '{"enabled":1}')
   assert.equal(restartBad.status, 400)
+  const sessions = await call('GET', '/dsh-remote-access/sessions')
+  assert.equal(sessions.status, 200)
+  assert.equal(sessions.body.audit.devices[0].id, '0123456789abcdef')
+  const trustDevice = await call(
+    'POST',
+    '/dsh-remote-access/sessions/trust',
+    '{"id":"0123456789abcdef","trusted":true}',
+  )
+  assert.equal(trustDevice.status, 200)
+  assert.equal(trustDevice.body.audit.unknownCount, 0)
+  const trustBad = await call('POST', '/dsh-remote-access/sessions/trust', '{"id":"bad","trusted":true}')
+  assert.equal(trustBad.status, 400)
+  const deployAudit = await call('POST', '/dsh-remote-access/sessions/setup', '{}')
+  assert.equal(deployAudit.status, 200)
+  assert.equal(deployAudit.body.ok, true)
+})
+
+check('Caddy 访问日志聚合登录设备、忽略 401 并保留人工可信标记', () => {
+  const now = Date.UTC(2026, 11, 27, 3, 0, 0)
+  const entry = (ts, status, ip, ua, uri = '/') =>
+    JSON.stringify({
+      logger: 'http.log.access',
+      msg: 'handled request',
+      ts,
+      status,
+      request: { remote_ip: ip, headers: { 'User-Agent': [ua] }, method: 'GET', uri },
+    })
+  const androidUa =
+    'Mozilla/5.0 (Linux; Android 17; Xiaomi 18 Pro Max) AppleWebKit/537.36 Chrome/152.0 Mobile Safari/537.36'
+  const edgeUa =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/152.0 Safari/537.36 Edg/152.0'
+  const text = [
+    'DRA_LOG_PRESENT',
+    entry(now / 1000 - 120, 401, '203.0.113.9', 'Bad-Bot'),
+    entry(now / 1000 - 45, 200, '203.0.113.20', edgeUa, '/?x=1'),
+    entry(now / 1000 - 20, 200, '203.0.113.30', androidUa, '/api/remote.mux'),
+    entry(now / 1000 - 5, 101, '203.0.113.30', androidUa, '/api/remote.mux'),
+  ].join('\n')
+  const observations = audit.parseCaddyAccessLog(text, now)
+  assert.equal(observations.length, 2)
+  const phone = observations.find((item) => item.os === 'Android')
+  assert.equal(phone.requests, 2)
+  assert.equal(phone.browser, 'Chrome')
+  assert.equal(phone.lastPath, '/api/remote.mux')
+  assert.equal(
+    audit.describeClient('Mozilla/5.0 (Linux; HarmonyOS 7.0) HuaweiBrowser/20.0').label,
+    '华为浏览器 · HarmonyOS',
+  )
+  const merged = audit.mergeDeviceObservations({}, observations, now)
+  merged.devices[phone.id].trusted = true
+  const again = audit.mergeDeviceObservations(merged.devices, observations, now + 1000)
+  assert.equal(again.devices[phone.id].trusted, true)
+  assert.equal(again.devices[phone.id].requests, 4)
+  const summary = audit.summarizeDevices(again, now + 1000)
+  assert.equal(summary.total, 2)
+  assert.equal(summary.unknownCount, 1)
+  assert.equal(summary.onlineCount, 2)
 })
 
 await checkAsync('缺少 ssh 客户端时子进程错误被接管，不拖垮宿主', async () => {
