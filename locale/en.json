@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Remote Access",
+    "description": "Reach your local DeepSeek Harness from a phone through your own server, with a reverse SSH tunnel, Caddy HTTPS, and a password-protected gateway."
+  }
+}

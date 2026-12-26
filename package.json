@@ -1,0 +1,69 @@
+{
+  "name": "dsh-remote-access",
+  "version": "0.2.1",
+  "description": "DeepSeek 插件：用一台自己的云服务器，让 DSH 在手机浏览器里可用。反向 SSH 隧道 + Caddy 反代 + 登录密码门禁，随 DSH 自动重连，保留服务器已有站点。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "lib/",
+    "!lib/README.md",
+    "!lib/AGENTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/DETAIL.md",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "README.md",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "remote-access",
+    "mobile",
+    "tunnel",
+    "ssh",
+    "caddy"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "cslkkl",
+    "url": "https://github.com/cslkkl"
+  },
+  "homepage": "https://github.com/cslkkl/dsh-remote-access#readme",
+  "bugs": {
+    "url": "https://github.com/cslkkl/dsh-remote-access/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cslkkl/dsh-remote-access.git"
+  },
+  "scripts": {
+    "check": "node scripts/check-syntax.mjs && npm run lint",
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:pack": "npm pack --dry-run",
+    "lint": "prettier --check \"**/*.{js,mjs,json,md,yml}\"",
+    "format": "prettier --write \"**/*.{js,mjs,json,md,yml}\"",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.0"
+  }
+}

@@ -1,0 +1,27 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物（本仓无编译步骤，此条为将来预留）
+dist/
+*.tsbuildinfo
+*.tgz
+
+# 运行时状态与密钥（绝不能进版本库）
+*.local.json
+remote-access.json
+apply.log
+*.cookie
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python 工具残留（文档校验脚本在 skill 目录，不在本仓）
+__pycache__/
+*.py[cod]
+
+# 日志
+*.log
