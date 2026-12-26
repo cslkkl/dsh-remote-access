@@ -343,6 +343,8 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
     configured: true,
     tunnelAlive: true,
     autoStart: true,
+    autoRestart: false,
+    supervisor: { active: false, pid: null, restarts: 0 },
     vpsHost: '203.0.113.10',
     domain: '',
     scheme: 'http',
@@ -398,6 +400,11 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
         stateValue.autoStart = enabled
         return { enabled }
       },
+      setAutoRestart: async (enabled) => {
+        stateValue.autoRestart = enabled
+        stateValue.supervisor = { active: enabled, pid: enabled ? 4242 : null, restarts: 0 }
+        return { enabled, supervisor: stateValue.supervisor, error: '' }
+      },
     },
   )
   assert.equal(route.auth, 'required')
@@ -449,6 +456,13 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
   assert.equal(autoOff.body.state.autoStart, false)
   const autoBad = await call('POST', '/dsh-remote-access/auto-start', '{"enabled":"no"}')
   assert.equal(autoBad.status, 400)
+  const restartOn = await call('POST', '/dsh-remote-access/auto-restart', '{"enabled":true}')
+  assert.equal(restartOn.status, 200)
+  assert.equal(restartOn.body.ok, true)
+  assert.equal(restartOn.body.state.autoRestart, true)
+  assert.equal(restartOn.body.state.supervisor.active, true)
+  const restartBad = await call('POST', '/dsh-remote-access/auto-restart', '{"enabled":1}')
+  assert.equal(restartBad.status, 400)
 })
 
 await checkAsync('缺少 ssh 客户端时子进程错误被接管，不拖垮宿主', async () => {

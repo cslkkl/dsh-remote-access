@@ -51,12 +51,12 @@ Caddy（服务器 :80 或 :443）
 - **位置**：Client 半端在 `sidebar.panellist` 注册 `id=dsh-remote-access` 的固定入口，并在 root 作用域 `main` keyed slot 用同名 key 注册整页组件。宿主负责面板选择、折叠、键盘和路由；插件不替换应用根，也不操作兄弟 DOM。
 - **样式**：原生 React 组件，不 import 宿主 Client 包；只用 `--dsw-alias-*` 主题 token、状态色和自绘 SVG。设备边框与品牌渐变属于预览 artwork。所有文案走 Client `locale` 的 `zh` / `en` 词典。
 - **Host API**：`lib/panel-api.js` 通过可选 `ctx.inject(['webServer'])` 注册 `/dsh-remote-access` prefix 路由，`auth: 'required'` 复用宿主鉴权。没有 `webServer` 的 profile 只跳过面板 API，四个 agent 工具照常注册。
-- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容，并输出 `autoStart` 与当前会话的 `autoReconnect`；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现，避免面板与对话走两套逻辑；`POST /auto-start` 持久保存启动开关，开启时立即恢复当前会话托管连接，关闭时保持当前隧道不变。
+- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容，并输出 `autoStart`、当前会话 `autoReconnect`、`autoRestart` 与脱敏守护状态 `supervisor`；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现；`POST /auto-start` 持久保存启动开关；`POST /auto-restart` 校验布尔并启动/停止外部守护。开启守护失败时回滚 `autoRestart=false` 并返回错误。
 - **自动检测**：`POST /preflight` 是无写入预检。它从本机发现 `ssh` 版本、`~/.ssh` 的 `id_ed25519`/`id_ecdsa`/`id_rsa`（只读 `.pub` 算 SHA256 指纹，不读取私钥正文）、宿主 `webServer.getOrigin()` 与本机 DSH 端口；用户填了 VPS 后先做 3 秒 TCP 探测，再 key-only SSH 只读输出 `id -u`、`/etc/os-release`、`command -v caddy` 与远端隧道监听状态。它不安装 Caddy、不改服务器、不提交密码、不写 `trustedHosts`。Client 在地址/端口/密钥变化后防抖并取消旧请求，自动回填检测到的默认密钥路径。
 - **密码边界**：面板只在 `POST /setup` 的当次 JSON 响应里把自动生成的明文密码交回已登录页面；不写状态、不进日志。请求中的明文密码同样不落日志。
 - **自动信任**：面板在 `setup` / `rotate` 成功后通过宿主 `configEditor.configuration()` 找 `connection` 行，用 `editRow` 仅追加缺少的 authority；已有项不重复写。宿主无 `configEditor`、行被关闭或更高层 overlay 覆盖时返回 `trust.available=false` 或 `error`，面板显示待加入并保留手工 YAML 路径。
 - **可交互虚拟手机**：纯 React 状态驱动，四种逻辑屏幕宽度 360–412px，渲染登录挑战、开通中、已连接 DSH 移动首页/聊天或离线状态。屏幕内是真实 `button` / `input`，鼠标即手指：登录输入与主表单双向同步，登录按钮聚焦服务器或 `requestSubmit` 触发真实开通；连接胶囊打开详情抽屉并可跳真实入口，继续/新建会话与回车/发送按钮更新本地演示消息，离线按钮调用真实只读探活。消息只存在组件状态，不发给真实 DSH，不是真实设备投屏，也不嵌入 iframe。真实面板在 ≤860px 断点切为单列布局且无横向溢出。
-- **持久化补充**：状态文件保存 `sshKeyPath`、`localPort` 与 `autoStart`（默认 true，旧状态缺字段按 true）；面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连。开关只写 `autoStart`，不在关闭时杀当前隧道；`setup` 写状态时保留当前开关值，`rotate` 展开旧状态保留。
+- **持久化补充**：状态文件保存 `sshKeyPath`、`localPort`、`autoStart`（默认 true）与 `autoRestart`（默认 false）；面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连。启动开关只写 `autoStart`，不在关闭时杀当前隧道；`setup` 写状态时保留当前开关值，`rotate` 展开旧状态保留。
 
 ## 关键契约
 
@@ -105,6 +105,15 @@ Caddy（服务器 :80 或 :443）
 - `remote_access_setup` 也走同一个 `spawnManagedTunnel`，确保后续断线也会重连。
 - `remote_access_stop` 设置 `autoReconnect=false` 并结束子进程，本次进程生命周期内不再拉起；`setup` 会重新启用。
 
+### DSH 进程守护（`lib/supervisor.js`）
+
+- **为什么在外部**：DSH 进程退出会连同其内 Host 插件一起消失，同进程无法复活自己；由 Host 用 `detached: true, stdio: 'ignore', windowsHide: true` 启动独立 Node 守护，只监视与重启，不参与 Web/Caddy 认证。
+- **启动与去重**：`ensureSupervisor` 以当前 `process.execPath`、`process.argv[1]` CLI 入口、原始 `process.argv.slice(2)`、cwd、env、parent PID 启动守护；状态在 `dsh-remote-access/supervisor.json`。已存活时直接复用，不派生多个；`autoRestart` 开启后新启动的 DSH 在 `apply` 读完状态会重新布置守护。
+- **状态机**：守护先每 400ms 查初始 parent PID 是否存活；退出后立刻在后台 `spawn` 新的 `[entry, ...args]`（stdio ignore，不弹可见终端），之后直接监听 ChildProcess `exit`/`error`。`supervisor.json` 记录 `pid`、`childPid`、`state=watching|restarting|stopped`、`restarts`、`lastExitCode`、`lastExitAt`、`nextRestartAt` 等。
+- **避免误拉起**：插件清理写 `supervisor.stop` 标记；守护在拉起前同时检查该标记与插件状态 `autoRestart`，正常 Ctrl+C/正常退出后退出不再循环。新启用/新启动会删除旧标记。强制结束/崩溃未运行清理，无标记时才会被重启。
+- **退避**：新子进程运行满 60 秒后重置；不足 60 秒再次退出则指数退避 1s→2s→…→60s 上限，防止启动即崩溃的忙循环。
+- **关闭语义**：`stopSupervisor` 只结束守护 PID 并删除状态/标记，不杀当前 DSH 子进程；若当前 DSH 本身由守护启动，它成为普通独立进程继续服务。守护不是 OS 服务，不保证跨电脑重启自动布置，需先启动一次 DSH。
+
 ## 为什么是这些技术选择
 
 | 选择                | 替代方案                   | 取舍                                                                                                                             |
@@ -126,6 +135,7 @@ Caddy（服务器 :80 或 :443）
 - [ ] `npm pack --dry-run` 包含 `cordis.patch.yml`？
 - [ ] Client bundle 仍能通过 `window.__ModuleLoader__.load({id:'dsh-remote-access',...})` 加载，且只 require `react`？
 - [ ] 面板状态响应仍不含哈希、cookie 与旧入口密钥？自动信任写入是否只追加且幂等？`/preflight` 是否保持只读且不返回私钥内容？
+- [ ] 守护重启使用原 Node/CLI 参数且 `detached/stdio ignore`；正常退出标记与 `autoRestart=false` 可阻止拉起；关闭守护只杀守护自身？
 
 ## 已知边界
 
@@ -133,6 +143,7 @@ Caddy（服务器 :80 或 :443）
 - 专属面板只在带 DSH Web Client 的 profile 显示；无浏览器 profile 仍用 agent 工具。
 - 虚拟手机是可交互 UI 模拟器，不是真实设备投屏或真实会话内容镜像；继续/新建会话产生的消息仅为本地演示，真实操作通过「连接详情 → 打开真实入口」在新标签完成。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile。
+- 进程守护只适用于 Node CLI 启动的 `dsh web` 类 profile，后台拉起不弹可见终端窗口；不覆盖 Electron/Desktop、OS 开机守护或任意崩溃堆栈修复。令牌输出被忽略，本地已签发会话 cookie 与远端预签名 cookie 继续有效的前提是同一 profile/DSH_HOME。
 - 需要本机已运行 `dsh web` 并安装到该 profile，才随 DSH 自动拉隧道。
 - 通过 GitHub Release 的 tarball 或 Git 地址分发；公共 npm 的同名 `dsh-remote-access` 是另一个项目，本插件未发布到 npm。
 - 反代注入的宿主 cookie 是静态预签值，默认 30 天；到期后需要重新 `setup` 续签（或用新密码调用 `rotate` 一并换密重签），插件不会在后台自动重签。

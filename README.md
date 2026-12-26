@@ -36,6 +36,7 @@
 - **填写一次即可开通**：自动生成 16 位密码、调用 Caddy 生成 bcrypt 哈希、安装并回滚校验 Caddy 配置、建立 SSH 反向隧道，还会把入口并入宿主 `connection.trustedHosts`。
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
 - **随 DSH 启动自动连接开关**：在「当前连接」卡片里一键切换并持久保存。开启时下次打开本机 DSH 自动拉起隧道；关闭后下次启动保持不连接，当前已在运行的隧道不变，可手动断开。再打开开关会立即恢复当前会话的托管连接。
+- **DSH 意外退出后自动重启**：同一卡片提供第二个持久开关。开启后由脱离 DSH 生命周期的外部守护进程监视当前 DSH；被强制结束、崩溃或意外退出时，后台自动用相同 Node、CLI 入口、参数、工作目录和环境重新拉起 `dsh web`，并在面板显示守护状态与已重启次数。正常退出/Ctrl+C 留停止标记，不会又被拉起；重启过快会指数退避。
 - **只用自己的服务器**：本机主动外连建立 SSH 反向隧道，服务器入口只绑回环；没有公共中转，也不把本机 DSH 端口暴露到公网。
 - **零运行时依赖，真机已验证**：纯 Node ESM 与原生 React 模块加载器，无编译步骤、无第三方运行包；页面与 WebSocket 在手机经自建服务器访问已跑通。
 
@@ -46,10 +47,10 @@
 ### 1. 安装并重启
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.6.0/dsh-remote-access-0.6.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.7.0/dsh-remote-access-0.7.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.6.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.7.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
 
