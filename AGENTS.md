@@ -37,7 +37,8 @@ python check-markdown-links.py <项目目录> --fragments --refs
 - 本地门禁：`npm run check` 9/9 文件语法通过且 Prettier 全绿；`npm run smoke` 17 条全过；`npm run check:docs` 无问题；Markdown 链接校验 0 error / 0 warning；换行检查无不一致。
 - 打包与隔离安装（2026-12-26，DSH 0.3.0-rc.4）：`dist/dsh-remote-access-0.2.1.tgz` 15 个文件；在全新 `DSH_HOME` 用 `dsh plugin --profile web add <tgz>` 安装成功，`--dump-config` 合成出插件行，DSH 元数据读取器返回 `en` / `zh` 标题、描述与 SVG 图标；冷启动真实 `dsh web --no-open --port 0`，插件 `apply()` 写入执行日志。
 - 真机链路（历史验证）：手机经自建 VPS 反代打开 DSH 页面 200、WebSocket `/api/remote.mux` 101。
-- GitHub Actions：本仓推送后由 [CI](.github/workflows/ci.yml) 记录实际状态。
+- 发布：公开仓库 [cslkkl/dsh-remote-access](https://github.com/cslkkl/dsh-remote-access) 的 `v0.2.1` Release 已上传 tarball；用 `gh release download` 下载后大小 29423 bytes、SHA-256 `51F9DF5659F4BAB9DDF7F6E5B64750C531CE85EBB97F9DF8E160345EDF0ECC85`，与本地包一致；该远端下载件在全新 `DSH_HOME` 安装并合成插件行成功。
+- GitHub Actions：[CI run 51942914838](https://github.com/cslkkl/dsh-remote-access/actions/runs/51942914838) 在 Node 24.22.3 上全绿：`npm ci`、语法、17 条冒烟、文档自检、格式检查；该运行的 `headSha` 对应 `v0.2.1` 标签提交。
 
 ## 待办
 
