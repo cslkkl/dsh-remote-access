@@ -17,12 +17,12 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 
 ## 前置条件
 
-| 必需               | 说明                                                                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 一台云服务器       | Debian/Ubuntu，能 SSH 登录（安装脚本走 `apt-get`，需要 root 权限）                                                                      |
-| SSH 免密           | 本机公钥已加入服务器 `~/.ssh/authorized_keys`，隧道以 `BatchMode=yes` 启动                                                              |
-| 本机运行 `dsh web` | 面板与 Host 工具在 `web` profile 内加载；没有图形界面的 profile 仍可用对话工具                                                          |
-| Node 与 DSH 版本   | Node 满足 DSH 自身要求（DSH 0.3.0-rc.4 要求 `^24.22.3` 或 `>=26.13.1`）；插件要求 DSH `^0.3.0-rc.4`，已在 0.3.0-rc.4 验证；零运行时依赖 |
+| 必需             | 说明                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 一台云服务器     | Debian/Ubuntu，能 SSH 登录（安装脚本走 `apt-get`，需要 root 权限）                                                                                                                    |
+| SSH 免密         | 本机公钥已加入服务器 `~/.ssh/authorized_keys`，隧道以 `BatchMode=yes` 启动                                                                                                            |
+| 本机运行 DSH     | DSH Web（`dsh web`，`web` profile）或官方 DSH Desktop 应用（`desktop` profile）；无浏览器的 profile 仍可用对话工具                                                                    |
+| Node 与 DSH 版本 | 声明兼容 DSH `^0.3.0-rc.4 \|\| ^0.4.0-rc.1`。已实测：Web `0.3.0-rc.4` + Node `24.22.3`；官方 Desktop `0.4.0-rc.1`（Electron 44.11.5 / 内置 Node 24.22.3 / Windows x64）。零运行时依赖 |
 
 | 可选                 | 说明                                                           |
 | -------------------- | -------------------------------------------------------------- |
@@ -75,12 +75,12 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 
 DSH 本体退出后，运行在其中的插件也会一起消失，无法由同一进程复活自己。因此同一张「当前连接」卡片提供第二个持久开关 **「DSH 退出后自动重启」**，默认关闭：
 
-- **开启**：Host 以 `detached`、隐藏后台、无继承 stdio 的方式启动 `lib/supervisor.js` 外部守护，并把自身 PID 交给它监视。守护状态写入 `$DSH_HOME/dsh-remote-access/supervisor.json`，面板显示是否运行、守护 PID、已自动重启次数。
-- **意外退出**：当前 DSH 被强制结束、崩溃或终端消失时，守护发现 PID 退出，会用**相同的 Node 可执行文件、DSH CLI 入口、原始参数、cwd 与环境**在后台重新启动 `dsh web`。新进程加载插件后识别同一个守护 PID，不会重复拉起多个守护；之后由守护直接监视新子进程的 exit，继续下一轮。
-- **正常退出不被拉起**：插件清理时写 `supervisor.stop` 标记；守护看到标记，或在状态文件读到 `autoRestart=false` 时退出。所以 `Ctrl+C` 正常停止后不会又被后台弹起。新 DSH 启动或重新开启开关会清除旧标记。
+- **开启**：Host 以 `detached`、无继承 stdio 的方式启动 `lib/supervisor.js` 外部守护。Web 下用 Node 运行守护并监视 Host PID；Desktop 下用同一个 `DeepSeek Harness.exe` 的 `ELECTRON_RUN_AS_NODE=1` 模式运行守护，监视顶层桌面应用 GUI PID（`process.ppid`），并在状态中记 `mode="desktop"`。守护状态写入 `$DSH_HOME/dsh-remote-access/supervisor.json`，面板显示是否运行、守护 PID、已自动重启次数。
+- **意外退出**：Web 下用**相同的 Node、CLI 入口、原始参数、cwd 与环境**在后台启动 `dsh web`（不弹可见终端）；Desktop 下用**同一官方可执行文件重新打开真实桌面窗口**，清除守护继承的 `ELECTRON_RUN_AS_NODE`，继承原 `DSH_HOME`、profile、cwd 与环境。新 DSH 加载插件后识别同一个守护 PID，不会重复派生多个守护；之后由守护直接监视新进程的 exit。
+- **正常退出不被拉起**：插件清理时写 `supervisor.stop` 标记；守护看到标记，或在状态文件读到 `autoRestart=false` 时退出。Web 的 `Ctrl+C` 与 Desktop 的正常关闭窗口都不会又被后台弹起。新 DSH 启动或重新开启开关会清除旧标记。
 - **重启过快会退避**：新 DSH 运行不足 60 秒又退出时，从 1 秒起翻倍退避，最长 60 秒；稳定运行满 60 秒后重置退避。面板可显示最近退出码/信号与下次重试时间（状态文件提供）。
 - **关闭**：写入 `autoRestart=false` 并结束守护进程本身；当前 DSH 保持运行，只是未来退出不再自动拉起。若 DSH 已由守护重启过，关闭守护不会杀掉当前这个 DSH 子进程。
-- **重启方式限制**：守护用 Node CLI 方式启动，适合 `dsh web`、`dsh --profile web` 等命令行启动。启动的是后台 DSH Web 进程，不会弹出新的可见终端窗口；令牌输出被忽略，但同一 profile 的浏览器会话 cookie 和远端预签名 cookie 可继续连接。若宿主不是 Node CLI（入口不可确认），开启返回错误并把开关回滚为关闭。
+- **运行形态与限制**：Web 模式适合 `dsh web`、`dsh --profile web` 等 Node CLI 启动，重启的是后台 DSH Web 进程，令牌输出被忽略，同一 profile 的浏览器会话 cookie 与远端预签名 cookie 可继续连接。Desktop 模式已对官方 `0.4.0-rc.1` Windows x64 实测：新主进程成为守护子进程、窗口标题恢复为 `DeepSeek Harness`、新 Host 写入 `apply.log`；重启命令使用该 Desktop 可执行文件的默认参数并保留环境。其它社区 Electron 壳未验证；CLI 入口不可确认时开启返回错误并把开关回滚为关闭。
 - **持久化**：`autoRestart` 写入插件状态，`setup` 写状态时保留；若守护意外消失，面板显示“已开启但守护当前未运行”，可关闭后重开开关重试。电脑关机/重启后仍需先启动一次 DSH，插件加载时才会按开关重新布置守护。
 - **接口**：受宿主鉴权的 `POST /dsh-remote-access/auto-restart`，请求体 `{ "enabled": true | false }`；无效类型返回 400。开启失败时返回 `ok:false`、错误信息并回滚为关闭。
 
@@ -145,10 +145,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.7.0/dsh-remote-access-0.7.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.7.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-access 0.8.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -183,15 +183,23 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.7.0/dsh-remote-access-0.7.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
 ```
+
+**官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
+
+```powershell
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+```
+
+桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
 
 ### Git 标签
 
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.7.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.8.0
 ```
 
 ### 源码目录
@@ -201,7 +209,7 @@ git clone https://github.com/cslkkl/dsh-remote-access.git
 dsh plugin --profile web add ./dsh-remote-access
 ```
 
-把 `web` 换成实际使用的 profile 名。安装或升级后重启 `dsh web` 并刷新页面，Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
+Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
 > **名称提醒**：npm 公共仓库上的同名包 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址）。本插件只通过 GitHub Release、Git 地址或源码目录分发；执行 `dsh plugin add dsh-remote-access` 会装到另一个包。
 
@@ -307,7 +315,7 @@ dsh plugin --profile web add ./dsh-remote-access
 ## 已知边界
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源），不覆盖其它 Linux 发行版或原生 Windows 服务器。
-- 专属面板依赖 DSH Web Client 与 `webServer` 服务；没有浏览器的 profile 仍可使用对话工具。
+- 专属面板依赖 DSH Client 与 `webServer` 服务；官方 Desktop 内部同样提供。没有浏览器的 profile 仍可使用对话工具。Desktop 只实测官方 `0.4.0-rc.1` Windows x64，社区第三方桌面壳不在兼容承诺内。
 - 虚拟手机是可交互 UI 模拟器，不是远程投屏或真实设备镜像。登录、开通、重新检测和打开真实入口作用于本机/真实链接；继续/新建会话与发送消息只更新本地演示，不读取或写入真实 DSH 会话。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile；不满足时仍需手工配置 `trustedHosts`。
 - 单机单服务器一组连接参数；轮换密码或用户名通过面板或 `remote_access_rotate`（必须新密码）完成。

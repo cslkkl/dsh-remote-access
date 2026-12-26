@@ -8,7 +8,7 @@
  */
 
 import { strict as assert } from 'node:assert'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,6 +22,7 @@ const cookie = await import('../lib/cookie-sign.js')
 const caddy = await import('../lib/caddy.js')
 const state = await import('../lib/state.js')
 const panelApi = await import('../lib/panel-api.js')
+const supervisor = await import('../lib/supervisor.js')
 const root = fileURLToPath(new URL('../', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
@@ -54,6 +55,7 @@ check('包清单声明 DSH bundle，且与插件入口名一致', () => {
   assert.equal(pkg.exports?.['./package.json'], './package.json')
   assert.equal(pkg.exports?.['./client'], './lib/client/index.js')
   assert.equal(pkg.dsh?.client?.platform, 'web')
+  assert.equal(pkg.engines?.dsh, '^0.3.0-rc.4 || ^0.4.0-rc.1')
 })
 
 check('图标、MIT 许可证与双语元数据可随包分发', () => {
@@ -111,6 +113,38 @@ check('apply() 注册 4 个工具', () => {
     'remote_access_status',
     'remote_access_stop',
   ])
+})
+
+check('守护状态识别 Desktop 模式并丢弃过期 PID', () => {
+  const home = mkdtempSync(join(tmpdir(), 'dsh-ra-smoke-guard-'))
+  try {
+    const paths = supervisor.supervisorPaths(home)
+    mkdirSync(paths.dir, { recursive: true })
+    writeFileSync(
+      paths.status,
+      JSON.stringify({
+        pid: process.pid,
+        mode: 'desktop',
+        childPid: process.pid,
+        state: 'watching',
+        restarts: 2,
+      }),
+    )
+    const active = supervisor.getSupervisorInfo(home)
+    assert.equal(active.active, true)
+    assert.equal(active.mode, 'desktop')
+    assert.equal(active.restarts, 2)
+    writeFileSync(
+      paths.status,
+      JSON.stringify({ pid: 2147483647, mode: 'cli', state: 'watching', restarts: 9 }),
+    )
+    const stale = supervisor.getSupervisorInfo(home)
+    assert.equal(stale.active, false)
+    assert.equal(stale.pid, null)
+    assert.equal(stale.state, 'stopped')
+  } finally {
+    rmSync(home, { recursive: true, force: true })
+  }
 })
 
 check('配置默认值完整', () => {

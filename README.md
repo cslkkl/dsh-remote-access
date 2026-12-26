@@ -14,7 +14,7 @@
   <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/runtime-0%20deps-34d399.svg" alt="Zero runtime dependencies"></a>
 </p>
 
-<p><b>DSH 专属远程访问面板：自动检测本机与服务器配置，填一次服务器信息，把电脑上的 DeepSeek Harness 带到手机浏览器。</b></p>
+<p><b>DSH Web 与 Desktop 通用的远程访问面板：自动检测本机与服务器配置，填一次服务器信息，把电脑上的 DeepSeek Harness 带到手机浏览器。</b></p>
 
 <p>
   在左侧栏打开「远程访问」，面板会先自动检测 OpenSSH、本机密钥、免密登录、服务器系统、Caddy 与隧道状态，并自动填好检测到的密钥路径。<br>
@@ -30,29 +30,41 @@
 
 ## 为什么是它
 
-- **DSH 原生专属面板**：左侧栏固定入口 + 独立主页面，视觉继承 DSH 浅色/深色主题，不再只靠对话里的工具。
+- **DSH Web / Desktop 同一面板**：左侧栏固定入口 + 独立主页面，继承宿主浅色/深色主题。已在 CLI Web `0.3.0-rc.4` 与官方 Desktop `0.4.0-rc.1`（Electron 44 / Node 24.22.3）实机验证；Desktop 每次启动的随机回环端口会自动作为隧道目标，无需手填。
 - **自动检测配置，填前先体检**：打开面板自动发现本机 OpenSSH、`~/.ssh` 常用私钥与指纹并回填私钥路径；输入 VPS 后自动做只读预检：TCP/SSH 端口是否可达、key-only 免密登录、是否 root、服务器发行版、Caddy 是否已装、隧道端口是否监听、计划入口是否已受信任；失败直接给出对应修复提示。
 - **可交互的虚拟手机**：iPhone 15 Pro、iPhone SE、Android 360、Pixel 8 Pro 四款屏幕；鼠标即手指。登录页用户名/密码是真实输入框，与左侧表单双向同步，点「开通并登录」会直接提交真实表单；已连接后可点「继续会话 / 新建对话」、在手机里输入并发送消息体验交互演示、点返回、打开「连接详情」抽屉并跳到真实入口；离线画面可点「重新检测连接」。
 - **填写一次即可开通**：自动生成 16 位密码、调用 Caddy 生成 bcrypt 哈希、安装并回滚校验 Caddy 配置、建立 SSH 反向隧道，还会把入口并入宿主 `connection.trustedHosts`。
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
 - **随 DSH 启动自动连接开关**：在「当前连接」卡片里一键切换并持久保存。开启时下次打开本机 DSH 自动拉起隧道；关闭后下次启动保持不连接，当前已在运行的隧道不变，可手动断开。再打开开关会立即恢复当前会话的托管连接。
-- **DSH 意外退出后自动重启**：同一卡片提供第二个持久开关。开启后由脱离 DSH 生命周期的外部守护进程监视当前 DSH；被强制结束、崩溃或意外退出时，后台自动用相同 Node、CLI 入口、参数、工作目录和环境重新拉起 `dsh web`，并在面板显示守护状态与已重启次数。正常退出/Ctrl+C 留停止标记，不会又被拉起；重启过快会指数退避。
+- **DSH 意外退出后自动重启**：同一卡片提供第二个持久开关。开启后由脱离 DSH 生命周期的外部守护进程监视当前 DSH；Web 模式用原 Node/CLI 参数重新拉起 `dsh web`，Desktop 模式用同一官方可执行文件重新打开真实应用窗口并继承原 `DSH_HOME` 与 profile。被强制结束、崩溃或意外退出后自动恢复，面板显示守护状态与已重启次数；正常关闭窗口/Ctrl+C 留停止标记，不会又被拉起，快速崩溃指数退避。
 - **只用自己的服务器**：本机主动外连建立 SSH 反向隧道，服务器入口只绑回环；没有公共中转，也不把本机 DSH 端口暴露到公网。
-- **零运行时依赖，真机已验证**：纯 Node ESM 与原生 React 模块加载器，无编译步骤、无第三方运行包；页面与 WebSocket 在手机经自建服务器访问已跑通。
+- **零运行时依赖，Web 与桌面实机已验证**：纯 Node ESM 与原生 React 模块加载器，无编译步骤、无第三方运行包；页面与 WebSocket 在手机经自建服务器访问已跑通，官方 Desktop 实际进程也加载同一面板与虚拟手机。
 
 ## 快速开始
 
-**你需要**：满足 DSH 要求的 Node（`^24.22.3` 或 `>=26.13.1`）、DSH `0.3.0-rc.4`（兼容范围 `^0.3.0-rc.4`）、一台可 root 公钥免密登录的 Debian/Ubuntu VPS。安全组放行 TCP `22` 与 `80`，HTTPS 再加 `443`。从空白电脑开始的完整步骤见[零基础部署指南](docs/GUIDE.md)。
+**你需要**：一台可 root 公钥免密登录的 Debian/Ubuntu VPS，安全组放行 TCP `22` 与 `80`，HTTPS 再加 `443`。DSH Web 需要 Node `^24.22.3` 或 `>=26.13.1`；插件声明兼容 DSH `^0.3.0-rc.4 || ^0.4.0-rc.1`，已在 Web `0.3.0-rc.4` 与官方 Desktop `0.4.0-rc.1` 实机验证。Desktop 自带运行时，不需要另装 Node。从空白电脑开始的完整步骤见[零基础部署指南](docs/GUIDE.md)。
 
 ### 1. 安装并重启
 
+**DSH Web**：
+
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.7.0/dsh-remote-access-0.7.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.7.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.8.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
+
+**DSH Desktop**：先打开一次官方桌面应用初始化 `desktop` profile，然后完全退出；在应用内插件管理安装本 Release，或调用 Desktop 自带 CLI 安装（下面的 `<DESKTOP>` 换成实际安装目录）：
+
+```powershell
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+```
+
+重新打开 Desktop，左侧栏同样出现 **远程访问**。Desktop 的 Host 回环端口由系统随机分配，面板状态会返回 `runtime.kind="desktop"` 与实际端口，隧道自动跟随，不写死 `3080`。
+
+![在官方 DSH Desktop 0.4.0-rc.1 中打开的真实远程访问面板](assets/desktop-panel.png)
 
 > [!NOTE]
 > npm 公共仓库的同名包 `dsh-remote-access` 是另一个项目。本插件通过上面的 GitHub Release 或 Git 地址分发，不要用裸包名安装。

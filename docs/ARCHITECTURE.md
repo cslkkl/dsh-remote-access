@@ -51,12 +51,13 @@ Caddy（服务器 :80 或 :443）
 - **位置**：Client 半端在 `sidebar.panellist` 注册 `id=dsh-remote-access` 的固定入口，并在 root 作用域 `main` keyed slot 用同名 key 注册整页组件。宿主负责面板选择、折叠、键盘和路由；插件不替换应用根，也不操作兄弟 DOM。
 - **样式**：原生 React 组件，不 import 宿主 Client 包；只用 `--dsw-alias-*` 主题 token、状态色和自绘 SVG。设备边框与品牌渐变属于预览 artwork。所有文案走 Client `locale` 的 `zh` / `en` 词典。
 - **Host API**：`lib/panel-api.js` 通过可选 `ctx.inject(['webServer'])` 注册 `/dsh-remote-access` prefix 路由，`auth: 'required'` 复用宿主鉴权。没有 `webServer` 的 profile 只跳过面板 API，四个 agent 工具照常注册。
-- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容，并输出 `autoStart`、当前会话 `autoReconnect`、`autoRestart` 与脱敏守护状态 `supervisor`；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现；`POST /auto-start` 持久保存启动开关；`POST /auto-restart` 校验布尔并启动/停止外部守护。开启守护失败时回滚 `autoRestart=false` 并返回错误。
+- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容，并输出 `autoStart`、当前会话 `autoReconnect`、`autoRestart`、脱敏守护状态 `supervisor` 与 `runtime:{kind,origin,localPort}`；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现；`POST /auto-start` 持久保存启动开关；`POST /auto-restart` 校验布尔并启动/停止外部守护。开启守护失败时回滚 `autoRestart=false` 并返回错误。
 - **自动检测**：`POST /preflight` 是无写入预检。它从本机发现 `ssh` 版本、`~/.ssh` 的 `id_ed25519`/`id_ecdsa`/`id_rsa`（只读 `.pub` 算 SHA256 指纹，不读取私钥正文）、宿主 `webServer.getOrigin()` 与本机 DSH 端口；用户填了 VPS 后先做 3 秒 TCP 探测，再 key-only SSH 只读输出 `id -u`、`/etc/os-release`、`command -v caddy` 与远端隧道监听状态。它不安装 Caddy、不改服务器、不提交密码、不写 `trustedHosts`。Client 在地址/端口/密钥变化后防抖并取消旧请求，自动回填检测到的默认密钥路径。
 - **密码边界**：面板只在 `POST /setup` 的当次 JSON 响应里把自动生成的明文密码交回已登录页面；不写状态、不进日志。请求中的明文密码同样不落日志。
 - **自动信任**：面板在 `setup` / `rotate` 成功后通过宿主 `configEditor.configuration()` 找 `connection` 行，用 `editRow` 仅追加缺少的 authority；已有项不重复写。宿主无 `configEditor`、行被关闭或更高层 overlay 覆盖时返回 `trust.available=false` 或 `error`，面板显示待加入并保留手工 YAML 路径。
 - **可交互虚拟手机**：纯 React 状态驱动，四种逻辑屏幕宽度 360–412px，渲染登录挑战、开通中、已连接 DSH 移动首页/聊天或离线状态。屏幕内是真实 `button` / `input`，鼠标即手指：登录输入与主表单双向同步，登录按钮聚焦服务器或 `requestSubmit` 触发真实开通；连接胶囊打开详情抽屉并可跳真实入口，继续/新建会话与回车/发送按钮更新本地演示消息，离线按钮调用真实只读探活。消息只存在组件状态，不发给真实 DSH，不是真实设备投屏，也不嵌入 iframe。真实面板在 ≤860px 断点切为单列布局且无横向溢出。
-- **持久化补充**：状态文件保存 `sshKeyPath`、`localPort`、`autoStart`（默认 true）与 `autoRestart`（默认 false）；面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连。启动开关只写 `autoStart`，不在关闭时杀当前隧道；`setup` 写状态时保留当前开关值，`rotate` 展开旧状态保留。
+- **Web / Desktop 运行时适配**：`ctx.inject(['webServer'])` 时读取 `webServer.getOrigin()`；若为带端口的 HTTP(S) 回环 origin，则 `runtimeLocalPort` 覆盖 `effectiveConfig.localPort`。CLI Web 通常为 `127.0.0.1:3080`；官方 Desktop Host 是 Electron RunAsNode 子进程，每次启动由 OS 分配随机回环端口（实测 `60909`、`63696` 等），插件自动让隧道、`/status`、`/setup`、持久化与预检指向本次端口，不沿用上次随机值。Desktop Host 识别依据为 `process.versions.electron` 且非守护自身；`runtime.kind` 返回 `desktop`。
+- **持久化补充**：状态文件保存 `sshKeyPath`、`localPort`、`autoStart`（默认 true）与 `autoRestart`（默认 false）；面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连。`localPort` 在 Desktop 每次启动由实际 Host origin 覆盖。启动开关只写 `autoStart`，不在关闭时杀当前隧道；`setup` 写状态时保留当前开关值，`rotate` 展开旧状态保留。
 
 ## 关键契约
 
@@ -107,10 +108,10 @@ Caddy（服务器 :80 或 :443）
 
 ### DSH 进程守护（`lib/supervisor.js`）
 
-- **为什么在外部**：DSH 进程退出会连同其内 Host 插件一起消失，同进程无法复活自己；由 Host 用 `detached: true, stdio: 'ignore', windowsHide: true` 启动独立 Node 守护，只监视与重启，不参与 Web/Caddy 认证。
-- **启动与去重**：`ensureSupervisor` 以当前 `process.execPath`、`process.argv[1]` CLI 入口、原始 `process.argv.slice(2)`、cwd、env、parent PID 启动守护；状态在 `dsh-remote-access/supervisor.json`。已存活时直接复用，不派生多个；`autoRestart` 开启后新启动的 DSH 在 `apply` 读完状态会重新布置守护。
-- **状态机**：守护先每 400ms 查初始 parent PID 是否存活；退出后立刻在后台 `spawn` 新的 `[entry, ...args]`（stdio ignore，不弹可见终端），之后直接监听 ChildProcess `exit`/`error`。`supervisor.json` 记录 `pid`、`childPid`、`state=watching|restarting|stopped`、`restarts`、`lastExitCode`、`lastExitAt`、`nextRestartAt` 等。
-- **避免误拉起**：插件清理写 `supervisor.stop` 标记；守护在拉起前同时检查该标记与插件状态 `autoRestart`，正常 Ctrl+C/正常退出后退出不再循环。新启用/新启动会删除旧标记。强制结束/崩溃未运行清理，无标记时才会被重启。
+- **为什么在外部**：DSH 进程退出会连同其内 Host 插件一起消失，同进程无法复活自己；由 Host 用 `detached: true, stdio: 'ignore'` 启动独立守护，只监视与重启，不参与 Web/Caddy 认证。
+- **启动与去重**：`ensureSupervisor` 已存活时直接复用，不派生多个；`autoRestart` 开启后新启动 DSH 在 `apply` 读完状态会重新布置并清旧停止标记。状态在 `dsh-remote-access/supervisor.json`。CLI 模式以 Node、`process.argv[1]`、原始 `argv.slice(2)`、cwd、env、`parentPid=process.pid` 启动隐藏后台守护。Desktop 模式 Host 是 Electron RunAsNode 子进程：守护用同一 `process.execPath` 加 `ELECTRON_RUN_AS_NODE=1` 运行 `supervisor.js`，`mode=desktop`、`parentPid=process.ppid` 指向顶层 GUI 主进程；实测 Host PID→ppid 主进程关系由 Electron 保持。
+- **状态机**：守护先每 400ms 查初始 parent PID 是否存活；退出后立刻 `spawn` 新进程，之后监听 ChildProcess `exit`/`error`。CLI 用 `[entry,...args]`、`windowsHide:true`；Desktop 用 `[exe,...[]]` 且移除继承的 `ELECTRON_RUN_AS_NODE`、`windowsHide:false` 恢复真实 GUI 窗口。`supervisor.json` 记录 `pid`、`mode`、`childPid`、`state=watching|restarting|stopped`、`restarts` 等；Desktop 实测强杀主进程后新主进程由守护启动、窗口标题恢复、Host 重新加载。
+- **避免误拉起**：插件清理写 `supervisor.stop` 标记；守护在拉起前同时检查该标记与插件状态 `autoRestart`。Web 正常 Ctrl+C 与 Desktop 正常关闭窗口实测都能写标记，守护退出且不再拉起。新启用/新启动会删除旧标记。强制结束/崩溃未运行清理，无标记时才会被重启。
 - **退避**：新子进程运行满 60 秒后重置；不足 60 秒再次退出则指数退避 1s→2s→…→60s 上限，防止启动即崩溃的忙循环。
 - **关闭语义**：`stopSupervisor` 只结束守护 PID 并删除状态/标记，不杀当前 DSH 子进程；若当前 DSH 本身由守护启动，它成为普通独立进程继续服务。守护不是 OS 服务，不保证跨电脑重启自动布置，需先启动一次 DSH。
 
@@ -143,7 +144,7 @@ Caddy（服务器 :80 或 :443）
 - 专属面板只在带 DSH Web Client 的 profile 显示；无浏览器 profile 仍用 agent 工具。
 - 虚拟手机是可交互 UI 模拟器，不是真实设备投屏或真实会话内容镜像；继续/新建会话产生的消息仅为本地演示，真实操作通过「连接详情 → 打开真实入口」在新标签完成。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile。
-- 进程守护只适用于 Node CLI 启动的 `dsh web` 类 profile，后台拉起不弹可见终端窗口；不覆盖 Electron/Desktop、OS 开机守护或任意崩溃堆栈修复。令牌输出被忽略，本地已签发会话 cookie 与远端预签名 cookie 继续有效的前提是同一 profile/DSH_HOME。
+- 进程守护已实测 Windows 的 Node CLI `dsh web`（DSH `0.3.0-rc.4`）与官方 Desktop `0.4.0-rc.1`（Electron 44.11.5 / Node 24.22.3）；Desktop 重启使用同 exe 默认参数并继承 `DSH_HOME`/环境，真实窗口恢复。Linux/macOS Desktop、社区第三方 Electron 壳、OS 开机守护或任意崩溃堆栈修复不在本轮验证范围。Web 隐藏后台重启的令牌输出被忽略，本地已签发会话 cookie 与远端预签名 cookie 继续有效的前提是同一 `DSH_HOME`/profile；Desktop 正常关闭实测不重启。
 - 需要本机已运行 `dsh web` 并安装到该 profile，才随 DSH 自动拉隧道。
 - 通过 GitHub Release 的 tarball 或 Git 地址分发；公共 npm 的同名 `dsh-remote-access` 是另一个项目，本插件未发布到 npm。
 - 反代注入的宿主 cookie 是静态预签值，默认 30 天；到期后需要重新 `setup` 续签（或用新密码调用 `rotate` 一并换密重签），插件不会在后台自动重签。

@@ -17,6 +17,7 @@
 - 0.5 把虚拟手机升级为“鼠标即手指”的可交互模拟器：去掉 `role=img`/`aria-hidden`，登录输入与主表单双向同步、按钮可提交真实开通；已连接后继续/新建会话、回车/发送、返回和连接详情抽屉全部可点，消息明确标注仅本地演示并自动回复免责声明，抽屉里的真实入口跳到实际新标签页。没有引入 iframe 或真实会话调用。
 - 0.6 在「当前连接」加持久开关 `autoStart`（默认 true）：开启时随 DSH 启动自动拉隧道，关闭只改变未来启动、不强制断当前隧道；下次启动关时跳过 `autoTunnel` 且 `autoReconnect=false`。重新开启立即恢复托管连接；人工 `setup` 仍可为当前会话临时开通且不修改开关。
 - 0.7 加 `autoRestart`（默认 false）与独立 `lib/supervisor.js`：Host 用 detached 隐藏后台进程监视当前 DSH PID，意外退出后以相同 Node/CLI 参数重启；正常清理写停止标记，避免 Ctrl+C 后又被拉起。通过 `supervisor.json` 汇报 PID/重启次数/退避。关闭只停守护，不强杀当前 DSH。隔离实测强制结束父 DSH 后新 PID 以原参数启动，停止标记后不再重启。
+- 0.8 适配官方 DSH Desktop 0.4.0-rc.1：ENGINES 扩为 `^0.3.0-rc.4 || ^0.4.0-rc.1`。Desktop Host 是官方 exe 的 Electron RunAsNode 子进程（`process.ppid` 为 GUI 主进程），每次启动随机回环端口，`getOrigin()` 自动覆盖隧道 `localPort`。守护 desktop 模式用同一 exe 的 RunAsNode 跑 supervisor，监视 GUI 主进程，重启时移除 `ELECTRON_RUN_AS_NODE` 且 `windowsHide:false` 恢复真实窗口。官方签名安装器解出到临时目录的隔离实测覆盖真实面板、虚拟手机鼠标交互、强制退出后新主进程/窗口/Host 恢复、正常关闭不再拉起；正式发布包需再次打包验证。
 - Client 是不依赖构建的纯 JS 模块加载器 bundle，只 `require('react')`；状态文件新增保存 `sshKeyPath` 与 `localPort`，确保面板填的自定义私钥重启后仍生效。
 
 ## 替代方案（强制）

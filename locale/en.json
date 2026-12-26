@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH Remote Access",
-    "description": "A dedicated DSH panel with a live virtual phone preview. Bring your local DeepSeek Harness to a phone through your own server, with a reverse SSH tunnel, Caddy HTTPS, and a password-protected gateway."
+    "description": "One remote-access panel for DSH Web and Desktop: automatic configuration checks, an interactive virtual phone, tunnel autostart and unexpected-exit relaunch watchdog. Bring local DSH to a phone through your own server with a reverse SSH tunnel, Caddy and a password gateway."
   }
 }
