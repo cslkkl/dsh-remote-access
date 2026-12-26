@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH 手机远程访问",
-    "description": "DSH Web 与 Desktop 通用远程访问面板：自动检测配置、可交互虚拟手机、随 DSH 启动开关与意外退出自动重启守护；用自有云服务器、反向 SSH、Caddy 与密码门禁把本机 DSH 映射到手机浏览器。"
+    "description": "DSH Web 与 Desktop 通用远程访问面板：自动检测配置、iOS/Android/HarmonyOS 三台可交互模拟真机、随 DSH 启动开关与意外退出自动重启守护；用自有云服务器、反向 SSH、Caddy 与密码门禁把本机 DSH 映射到手机浏览器。"
   }
 }

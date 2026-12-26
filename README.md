@@ -19,20 +19,20 @@
 <p>
   在左侧栏打开「远程访问」，面板会先自动检测 OpenSSH、本机密钥、免密登录、服务器系统、Caddy 与隧道状态，并自动填好检测到的密钥路径。<br>
   填好 VPS 与登录方式后，面板自动配置 Caddy、密码门禁、反向 SSH 隧道，并把入口加入宿主信任列表。<br>
-  右侧的虚拟手机会实时映出当前填写内容与连接状态——鼠标就是手指：输入框、按钮、会话入口和连接详情都能直接点，还能切换 iPhone、小屏与 Android 机型。
+  右侧的「模拟真机」会实时映出当前填写内容与连接状态——鼠标就是手指：输入框、按钮、会话入口和连接详情都能直接点，还能切换 iPhone、小米与华为三台 2026 旗舰样本。
 </p>
 
 </div>
 
 > **数据边界**　链路只经过你自己的电脑、自己的服务器和手机；SSH 私钥、DSH 签名密钥与登录哈希留在本机。面板接口复用宿主登录鉴权，状态响应不返回哈希、cookie 或私钥内容；项目不运营任何中转节点。
 
-![DSH 专属远程访问面板：左侧填写服务器，右侧虚拟手机实时预览](assets/panel.png)
+![DSH 专属远程访问面板：左侧填写服务器，右侧三系统模拟真机实时交互](assets/panel.png)
 
 ## 为什么是它
 
 - **DSH Web / Desktop 同一面板**：左侧栏固定入口 + 独立主页面，继承宿主浅色/深色主题。已在 CLI Web `0.3.0-rc.4` 与官方 Desktop `0.4.0-rc.1`（Electron 44 / Node 24.22.3）实机验证；Desktop 每次启动的随机回环端口会自动作为隧道目标，无需手填。
 - **自动检测配置，填前先体检**：打开面板自动发现本机 OpenSSH、`~/.ssh` 常用私钥与指纹并回填私钥路径；输入 VPS 后自动做只读预检：TCP/SSH 端口是否可达、key-only 免密登录、是否 root、服务器发行版、Caddy 是否已装、隧道端口是否监听、计划入口是否已受信任；失败直接给出对应修复提示。
-- **可交互的虚拟手机**：iPhone 15 Pro、iPhone SE、Android 360、Pixel 8 Pro 四款屏幕；鼠标即手指。登录页用户名/密码是真实输入框，与左侧表单双向同步，点「开通并登录」会直接提交真实表单；已连接后可点「继续会话 / 新建对话」、在手机里输入并发送消息体验交互演示、点返回、打开「连接详情」抽屉并跳到真实入口；离线画面可点「重新检测连接」。
+- **三系统模拟真机，鼠标就是手指**：只保留三台最新旗舰样本——**iPhone 18 Pro Max / iOS 27**（6.9″ OLED、2868×1320、灵动岛）、**小米 18 Pro Max / Android 17 · 澎湃OS 4**（6.9″ LTPO、2624×1208、中置挖孔）、**华为 Mate 90 Pro Max / HarmonyOS 7.0**（6.9″ 双层 OLED、2848×1320、全彩灵珑屏）。每台都有自己的金属边框、壁纸色调、状态栏与浏览器地址栏形态；登录页用户名/密码是真实输入框，与左侧表单双向同步，点「开通并登录」触发真实表单；已连接后可点会话入口、输入发送演示消息、返回首页、打开「连接详情」抽屉并跳真实入口；离线可点「重新检测连接」。
 - **填写一次即可开通**：自动生成 16 位密码、调用 Caddy 生成 bcrypt 哈希、安装并回滚校验 Caddy 配置、建立 SSH 反向隧道，还会把入口并入宿主 `connection.trustedHosts`。
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
 - **随 DSH 启动自动连接开关**：在「当前连接」卡片里一键切换并持久保存。开启时下次打开本机 DSH 自动拉起隧道；关闭后下次启动保持不连接，当前已在运行的隧道不变，可手动断开。再打开开关会立即恢复当前会话的托管连接。
@@ -49,17 +49,17 @@
 **DSH Web**：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.8.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.9.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
 
 **DSH Desktop**：先打开一次官方桌面应用初始化 `desktop` profile，然后完全退出；在应用内插件管理安装本 Release，或调用 Desktop 自带 CLI 安装（下面的 `<DESKTOP>` 换成实际安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
 ```
 
 重新打开 Desktop，左侧栏同样出现 **远程访问**。Desktop 的 Host 回环端口由系统随机分配，面板状态会返回 `runtime.kind="desktop"` 与实际端口，隧道自动跟随，不写死 `3080`。
@@ -85,7 +85,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 ### 3. 用手机打开
 
-手机浏览器打开面板显示的手机入口，输入登录用户名与密码即可进入 DSH。右侧虚拟手机在开通前可直接输入并点按钮开通；开通后可点会话入口、发送本地演示消息或从连接详情打开真实入口；隧道断开时显示离线状态并可点重新检测。屏幕内的会话回复只用于交互演示，不会发送到真实 DSH。
+手机浏览器打开面板显示的手机入口，输入登录用户名与密码即可进入 DSH。右侧三系统模拟真机在开通前可直接输入并点按钮开通；开通后可点会话入口、发送本地演示消息或从连接详情打开真实入口；隧道断开时显示离线状态并可点重新检测。屏幕内的会话回复只用于交互演示，不会发送到真实 DSH。
 
 对话里的 `remote_access_*` 工具仍可使用，适合通过 agent 批量操作或排查问题。使用域名 HTTPS 时，把域名 A 记录指向 VPS 并在面板里填写域名即可。
 

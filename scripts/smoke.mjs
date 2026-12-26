@@ -313,9 +313,23 @@ check('Client bundle 可在 DSH 模块加载器协议下注册主面板与侧栏
   const dict = dictionaries['dsh-remote-access']
   assert.deepEqual(Object.keys(dict.zh).sort(), Object.keys(dict.en).sort())
   assert.ok(Object.keys(dict.zh).length > 80)
-  const deviceWidths = plugin.__test.DEVICES.map((item) => item.w)
-  assert.ok(Math.min(...deviceWidths) <= 360 && Math.max(...deviceWidths) >= 412)
-  assert.ok(plugin.__test.DEVICES.some((item) => item.h < 700))
+  const devices = Array.from(plugin.__test.DEVICES)
+  assert.deepEqual(
+    Array.from(devices, (item) => [item.id, item.os, item.label]),
+    [
+      ['iphone18promax', 'ios', 'iPhone 18 Pro Max'],
+      ['xiaomi18promax', 'android', '小米 18 Pro Max'],
+      ['mate90promax', 'harmony', '华为 Mate 90 Pro Max'],
+    ],
+  )
+  assert.equal(new Set(devices.map((item) => item.os)).size, 3)
+  for (const device of devices) {
+    assert.ok(device.w >= 430 && device.h >= 940 && device.scale > 0)
+    assert.ok(device.osName && device.display.includes('6.9″'))
+  }
+  assert.match(devices[0].display, /2868 × 1320/u)
+  assert.match(devices[1].display, /2624 × 1208/u)
+  assert.match(devices[2].display, /2848 × 1320/u)
   for (const cleanup of cleanups) cleanup()
 })
 

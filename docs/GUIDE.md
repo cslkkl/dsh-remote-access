@@ -43,7 +43,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
 - **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可切换「随 DSH 启动自动连接」与「DSH 退出后自动重启」、检测连接、断开隧道、加入信任列表、打开入口。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
-- **可交互的虚拟手机**：右侧虚拟手机随表单与连接状态实时变化，鼠标就是手指，屏幕内输入框、按钮和抽屉都可操作，见下一节。
+- **三系统可交互模拟真机**：右侧三台 2026 旗舰样本随表单与连接状态实时变化，鼠标就是手指，屏幕内输入框、按钮和抽屉都可操作，见下一节。
 
 ### 自动检测配置
 
@@ -84,17 +84,27 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 - **持久化**：`autoRestart` 写入插件状态，`setup` 写状态时保留；若守护意外消失，面板显示“已开启但守护当前未运行”，可关闭后重开开关重试。电脑关机/重启后仍需先启动一次 DSH，插件加载时才会按开关重新布置守护。
 - **接口**：受宿主鉴权的 `POST /dsh-remote-access/auto-restart`，请求体 `{ "enabled": true | false }`；无效类型返回 400。开启失败时返回 `ok:false`、错误信息并回滚为关闭。
 
-### 交互式虚拟手机
+### 三系统模拟真机（iOS / Android / HarmonyOS）
 
-虚拟手机不是截图，而是一台**鼠标即手指**的可交互模拟机：屏幕内的控件是真实 HTML `button` / `input`，点击、聚焦、输入、回车和发送都会产生与真实界面一致的反馈。整台手机不再是 `role="img"`，屏幕不再 `aria-hidden`，缩放后仍可正常点击与键盘操作。
+面板右侧只保留三台 2026 旗舰样本。它们不是截图，也不是共用一套壳换名字：每台按公开规格重建自己的屏幕比例、金属中框、圆角、摄像头开孔、状态栏、浏览器地址栏和壁纸色调；屏幕内控件仍是真实 HTML `button` / `input`，像摆在电脑桌面上的真机一样用鼠标点、聚焦、输入、回车和发送。整机 `role="group"`，不再是 `role="img"` 或 `aria-hidden`。
 
-- **机型**：可切换 **iPhone 15 Pro（393×852）**、**iPhone SE（375×667，小屏）**、**Android 360（360×800）**、**Pixel 8 Pro（412×915）**，每款使用自己的屏幕宽高、圆角、刘海/灵动岛/挖孔和缩放比例。
+| 系统样本          | 型号与系统                                  | 屏幕公开规格                                  | 面板中的外观                                                                          |
+| ----------------- | ------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| iOS               | **iPhone 18 Pro Max · iOS 27**              | 6.9″ 超视网膜 XDR OLED、2868×1320、460 ppi    | 暖钛金属圆角中框、更小的灵动岛、9:41 时间/信号/Wi‑Fi/电池、冰蓝淡紫壁纸与细长 Home 条 |
+| Android / HyperOS | **小米 18 Pro Max · Android 17 · 澎湃OS 4** | 6.9″ LTPO、2624×1208、419 ppi                 | 蓝银金属中框、直屏、中置前摄挖孔、09:41/5G/信号/电池、暖橙到冰蓝壁纸与手势短条        |
+| HarmonyOS         | **华为 Mate 90 Pro Max · HarmonyOS 7.0**    | 6.9″ 双层 OLED 全彩灵珑屏、2848×1320、455 ppi | 玫瑰金/深棕中框、中置挖孔、09:41/5G/电量 86/粉色电池、玫红到青色壁纸与较长手势条      |
+
+界面按各自物理比例渲染为 440×956、436×947、438×945 的逻辑视口（约 2.17:1、约 2.17:1、约 2.16:1），再统一缩放放进右侧卡片；三台高度接近，来回切换时手机不会跳动。机型标签只显示三台样本，下方元数据展示完整型号、系统版本与物理屏幕规格。
+
+> **能做到哪一层**：这些是零依赖的高保真交互模拟器，不是把 iOS 固件、Android/HyperOS 或 HarmonyOS 镜像跑在 Windows 上，也不是真实手机投屏。真实操作系统模拟器各自需要独立虚拟化、镜像授权与数 GB 运行时，不适合塞进 DSH 面板插件；这里做到的是外观、屏幕规格与触控反馈尽量接近真机，功能仍明确标注为交互演示。
+
+- **机型切换**：iPhone 18 Pro Max、小米 18 Pro Max、Mate 90 Pro Max 三个标签一行排列，点击即切到对应 OS 皮肤并保留登录/聊天交互能力。
 - **登录页**：用户名、密码是真实输入框，与左侧主表单双向同步；`type=password` 原生以圆点显示。点手机上的登录按钮：未填服务器时自动滚动并聚焦左侧「服务器地址」；填了服务器时按钮变成「开通并登录」，直接提交真实开通表单。配置有修改时显示「更新并登录」并走同一开通流程。
 - **开通中**：显示“正在建立安全通道”的进度画面，无虚假可点控件。
 - **已连接的 DSH 首页**：点顶部图标、DSH 在线标记或绿色连接胶囊会打开「连接详情」底部抽屉；点「继续会话」打开带示例消息的聊天；点「新建对话」打开空会话并自动聚焦输入框；点底部输入框可打字，回车或点圆形发送箭头都追加一条用户消息与一条说明性回复。所有消息只存在于这个本地交互演示中，不会发送到真实 DSH。
 - **聊天页**：左上返回箭头回到首页；发送后自动滚到底部；助手回复明确标注“交互演示，没有发送到真实 DSH”；顶部 DSH 标记仍可打开连接详情。「连接详情」展示手机入口、登录用户、访问方式，并提供「打开真实入口」在新标签打开实际链接，同时关闭抽屉。
 - **离线页**：点「重新检测连接」会真实调用宿主 `remote_status` 探活并刷新面板状态。
-- **鼠标/键盘反馈**：可点击元素使用 `cursor:pointer`、`touch-action` 默认与按下缩放；输入框有焦点边框；所有真实按钮可键盘聚焦。手机内部是跨域入口的交互模拟，不是远程投屏；真实会话仍由新标签页里的 DSH 处理。本面板在 390px 宽度下仍切成单列，表单不横向溢出。
+- **鼠标/键盘反馈**：可点击元素使用 `cursor:pointer` 与按下缩放；输入框有焦点边框；所有真实按钮可键盘聚焦。三台样本共享同一套已测试的真实登录/聊天状态机，切换只替换硬件与 OS 外观。真实会话仍由新标签页里的 DSH 处理；390px 宽度下切成单列，表单不横向溢出。
 
 ### 自动加入宿主信任列表
 
@@ -145,10 +155,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.8.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-access 0.9.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -183,13 +193,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.8.0/dsh-remote-access-0.8.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.9.0/dsh-remote-access-0.9.0.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -199,7 +209,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.8.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.9.0
 ```
 
 ### 源码目录
@@ -316,7 +326,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源），不覆盖其它 Linux 发行版或原生 Windows 服务器。
 - 专属面板依赖 DSH Client 与 `webServer` 服务；官方 Desktop 内部同样提供。没有浏览器的 profile 仍可使用对话工具。Desktop 只实测官方 `0.4.0-rc.1` Windows x64，社区第三方桌面壳不在兼容承诺内。
-- 虚拟手机是可交互 UI 模拟器，不是远程投屏或真实设备镜像。登录、开通、重新检测和打开真实入口作用于本机/真实链接；继续/新建会话与发送消息只更新本地演示，不读取或写入真实 DSH 会话。
+- 模拟真机是可交互的高保真外观/触控模拟器，按公开规格还原三台旗舰的物理比例与 OS 皮肤；没有运行真实 iOS/Android/HyperOS/HarmonyOS 固件，也不是远程投屏。登录、开通、重新检测和打开真实入口作用于本机/真实链接；继续/新建会话与发送消息只更新本地演示，不读取或写入真实 DSH 会话。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile；不满足时仍需手工配置 `trustedHosts`。
 - 单机单服务器一组连接参数；轮换密码或用户名通过面板或 `remote_access_rotate`（必须新密码）完成。
 - 插件不在后台自动重签到期 cookie；插件不判断服务器所在地或域名备案状态。

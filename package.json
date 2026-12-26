@@ -1,7 +1,7 @@
 {
   "name": "dsh-remote-access",
-  "version": "0.8.0",
-  "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，自动检测配置，自带可交互虚拟手机、随 DSH 启动开关与意外退出自动重启守护；用自有云服务器、反向 SSH 与 Caddy 把本机 DSH 带到手机浏览器。",
+  "version": "0.9.0",
+  "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，自动检测配置，自带 iOS/Android/HarmonyOS 三台可交互模拟真机、随 DSH 启动开关与意外退出自动重启守护；用自有云服务器、反向 SSH 与 Caddy 把本机 DSH 带到手机浏览器。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
