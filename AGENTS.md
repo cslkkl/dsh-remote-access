@@ -56,8 +56,8 @@ python check-markdown-links.py <项目目录> --fragments --refs
 - 真机链路（历史验证）：手机经自建 VPS 反代打开 DSH 页面 200、WebSocket `/api/remote.mux` 101。
 - 0.8.0 本轮边界：实测范围为 Windows x64：DSH CLI Web `0.3.0-rc.4` 与官方签名 Desktop `0.4.0-rc.1`，未测 Linux/macOS Desktop、第三方社区 Electron 壳、真实公网手机/VPS 开通（未重新连接用户真实 VPS）。Desktop 正常关闭窗口实测能写停止标记不误拉起；Web 正常 Ctrl+C 历史用标记+结束验证，未自动化真实 Ctrl+C。重启守护不是 OS 服务，不保证电脑重启后自动布置；Desktop 重新拉起使用同 exe 默认参数并继承 env，实测 `DSH_HOME` 隔离 profile。手机聊天仍为本地交互演示。
 - 0.9.0 本轮边界：三台是真机规格驱动的高保真外观/触控模拟器，不是运行 iOS/Android/HyperOS/HarmonyOS 固件、不是实际手机投屏；屏幕尺寸/分辨率/系统名称来自公开资料（Apple iPhone 18 Pro Max 技术规格、Xiaomi 18 Pro Max 官方规格/报道、HUAWEI Mate 90 Pro Max 官网规格）。三台共享已验证状态机，主要验证在默认 iOS 上做真实输入/焦点；Android/HarmonyOS 皮肤和标签切换在 Web/Desktop 真实点击验证，未对每台重复全量聊天矩阵。Desktop connected 合成状态未单独自动化；手机聊天仍为本地演示。
-- 发布：`v0.9.0`、`v0.8.0`、`v0.7.0`、`v0.6.0`、`v0.5.0`、`v0.4.0`、`v0.3.0`、`v0.2.1` 历史资产保留；0.10.0 状态由 Releases 记录。
-- GitHub Actions：本仓推送后由 [CI](.github/workflows/ci.yml) 记录实际状态；0.9.0 及更早提交运行全绿。
+- 发布：`v0.10.0` Release 已上线并上传 tarball；`gh release download v0.10.0` 复核 906198 bytes、SHA-256 `B667783AE2D96388FD3E20CCAA8A671A7AFD4D1D76327D4DB63D688DF126EDEA`，与本地一致；`v0.9.0`、`v0.8.0`、`v0.7.0`、`v0.6.0`、`v0.5.0`、`v0.4.0`、`v0.3.0`、`v0.2.1` 历史资产保留（v0.9.0 未单发 Release，其三样本改动随 v0.10.0 发布）。
+- GitHub Actions：0.10.0 功能提交的 [CI run 51997764155](https://github.com/cslkkl/dsh-remote-access/actions/runs/51997764155) 在 Node 24.22.3 上全绿：`npm ci`、语法、22 条冒烟、文档自检、格式检查。
 
 ## 待办
 
