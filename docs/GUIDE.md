@@ -41,7 +41,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **自动检测配置**：打开即检测本机环境并给出彩色状态卡；地址/端口/密钥变化后自动重新预检，不需要先点按钮。
 - **一次填写表单**：服务器地址、SSH 用户与端口、可选私钥路径、可选域名、手机登录用户名与密码。留空项使用安全默认值，提交按钮会显示配置进度。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
-- **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可检测连接、断开隧道、加入信任列表、打开入口。
+- **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可切换「随 DSH 启动自动连接」、检测连接、断开隧道、加入信任列表、打开入口。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
 - **可交互的虚拟手机**：右侧虚拟手机随表单与连接状态实时变化，鼠标就是手指，屏幕内输入框、按钮和抽屉都可操作，见下一节。
 
@@ -59,6 +59,17 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **本机 DSH**：显示宿主实际提供的监听地址与端口；若与插件 `localPort` 不一致会提示隧道目标会偏。
 
 自动预检在输入变化后约 0.75 秒防抖触发；修改时旧的请求会被取消。它是只读检查：不安装 Caddy、不写服务器配置、不提交密码、不修改宿主信任列表；真正写入只发生在点击「开通手机访问」或「加入信任列表」之后。使用修改后的服务器地址、用户、端口或密钥时会自动重新检测，也可点「重新检测」立即刷新。
+
+### 随 DSH 启动自动连接开关
+
+「当前连接」卡片顶部有 `role="switch"` 的开关，默认开启，选择保存到 `$DSH_HOME/dsh-remote-access/remote-access.json` 的 `autoStart` 字段，旧状态缺字段按开启处理：
+
+- **开启**：下次执行 `dsh web`、插件加载并读到已保存的 VPS 配置时，自动拉起反向 SSH 隧道；断线仍每 5 秒重试。若当前会话此前因关闭开关没有启动隧道，重新打开开关会立即建立并恢复自动重连。
+- **关闭**：只写入「下次 DSH 启动不自动连接」。当前已经运行的隧道和当前会话的重连保持原样，不会突然掉线；需要立刻下线用「断开隧道」。下次 DSH 启动时保持未连接，顶部状态显示「自启动已关闭」，隧道指标显示同名状态。
+- **关闭后仍可人工开通**：在面板点「更新并重新开通」或让 agent 调用 `remote_access_setup`，只在当前会话建立隧道；开关继续保持关闭，下次启动仍不会自动连接。再点一下开关（开启）即可恢复自动启动并在无隧道时立即连接。
+- **与「断开隧道」区别**：`remote_access_stop` 只影响本次 DSH 进程并立即断线，重启后按 `autoStart` 决定；关闭开关不下线当前隧道，只改变未来启动行为。
+
+接口为受宿主鉴权的 `POST /dsh-remote-access/auto-start`，请求体 `{ "enabled": true | false }`；无效类型返回 400。写入只作用于状态文件的 `autoStart` 布尔字段，不触碰密码、服务器或信任列表。
 
 ### 交互式虚拟手机
 
@@ -121,10 +132,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.5.0/dsh-remote-access-0.5.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.6.0/dsh-remote-access-0.6.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.5.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-access 0.6.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -159,7 +170,7 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.5.0/dsh-remote-access-0.5.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.6.0/dsh-remote-access-0.6.0.tgz
 ```
 
 ### Git 标签
@@ -167,7 +178,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.5.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.6.0
 ```
 
 ### 源码目录
@@ -223,8 +234,8 @@ dsh plugin --profile web add ./dsh-remote-access
 
 ## 自动运行与凭据有效期
 
-- **随 DSH 启动**：插件加载时读取状态文件，自动建立反向 SSH 隧道；隧道异常退出或本机缺少 `ssh` 时，错误会被接管并每 5 秒重试。
-- **记住配置**：`setup` 或面板保存的 VPS、SSH 用户与端口、私钥路径、本机端口、域名、入口和密码哈希写入 `$DSH_HOME/dsh-remote-access/remote-access.json`，重启 DSH 后仍能自动重连，不必再次填写私钥路径。
+- **随 DSH 启动**：`autoStart` 开启（默认）且已配置 VPS 时，插件加载会自动建立反向 SSH 隧道；隧道异常退出或本机缺少 `ssh` 时，错误会被接管并每 5 秒重试。关闭开关后本次 DSH 启动跳过自动连接，详见上文开关说明。
+- **记住配置**：`setup` 或面板保存的 VPS、SSH 用户与端口、私钥路径、本机端口、域名、入口、密码哈希与 `autoStart` 写入 `$DSH_HOME/dsh-remote-access/remote-access.json`，重启后按开关决定是否自动重连，不必再次填写私钥路径。
 - **凭据有效期**：外部 `dshgate` cookie 默认 30 天；反代注入的宿主 cookie 默认也签 30 天。到期后在面板重新点「更新并重新开通」续签；「更换密码」会换密码并重签。
 - **状态文件**：只保存 bcrypt 哈希、宿主签名 cookie 与会话 cookie 随机值，不保存明文密码；仍属敏感文件，不要外传。
 - **进程边界**：隧道随 DSH 进程生命周期，DSH 退出、电脑关机或睡眠时手机入口断开；隧道不是独立系统服务。
@@ -290,18 +301,19 @@ dsh plugin --profile web add ./dsh-remote-access
 
 ## 故障排查
 
-| 现象                                        | 优先检查                                                                                                              |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 左侧栏没有「远程访问」                      | 确认安装的是 `0.3.0`，重启 `dsh web` 后强制刷新页面；查看浏览器控制台是否有 Client 加载错误                           |
-| 面板打开后一直转圈或显示读不到状态          | 查看 Host 日志中 `/dsh-remote-access/state` 与 `webServer` 注册；确认 `/api` 可访问（403 时检查 `trustedHosts`）      |
-| `dsh`、`pnpm` 或 `npm` 提示禁止运行脚本     | 改用 `dsh.cmd`、`pnpm.cmd`、`npm.cmd`；或新开终端确认 PATH                                                            |
-| 安装时提示 `incompatible-version`           | 核对 `dsh --version` 为 `^0.3.0-rc.4`、Node 为 `^24.22.3` 或 `>=26.13.1`                                              |
-| 开通失败在 SSH / 哈希步骤                   | 重跑 `ssh -o BatchMode=yes ... root@YOUR_VPS_IP "echo SSH_OK"`；确认 root 公钥登录与服务器出网正常                    |
-| 开通成功但「宿主信任入口」显示待加入        | 面板点「加入信任列表」；看提示是否 configEditor 不可用或被 home patch 覆盖，按[宿主信任配置](#宿主信任配置)手写后重启 |
-| 新会话没有 `remote_access_*` 工具           | 安装后重启 `dsh web` 并新开对话；确认插件加载日志与 profile 选择。面板本身不依赖 agent 工具                           |
-| 页面能打开但 `/api` 403、手机停在加载或空白 | `connection.trustedHosts` 是否包含实际访问的 IP/域名，修改后是否重启                                                  |
-| 页面打不开、连接超时                        | 服务器安全组是否放行 `80`（HTTPS 放行 `443`）；Caddy 是否运行；本机网络或代理是否干扰移动网络                         |
-| 面板虚拟手机显示暂时离线                    | 隧道进程未运行：在电脑上启动 `dsh web`，点面板「检测连接」或稍等自动重连                                              |
-| 手机以前能用，现在跳到登录或 401            | cookie 默认 30 天到期，在面板重新「更新并重新开通」；或密码已用「更换密码」修改，用新密码登录                         |
-| 自动生成的密码没保存                        | 在面板「更换密码」设置新的 `password`（至少 8 位、与旧密码不同），或让 agent 调用 `remote_access_rotate`              |
-| 域名 HTTPS 申请证书失败                     | 域名 A 记录、80/443 公网可达、ACME 出网、机房备案策略；先用 IP + HTTP 验证链路                                        |
+| 现象                                            | 优先检查                                                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 左侧栏没有「远程访问」                          | 确认安装的是 `0.3.0`，重启 `dsh web` 后强制刷新页面；查看浏览器控制台是否有 Client 加载错误                           |
+| 面板打开后一直转圈或显示读不到状态              | 查看 Host 日志中 `/dsh-remote-access/state` 与 `webServer` 注册；确认 `/api` 可访问（403 时检查 `trustedHosts`）      |
+| `dsh`、`pnpm` 或 `npm` 提示禁止运行脚本         | 改用 `dsh.cmd`、`pnpm.cmd`、`npm.cmd`；或新开终端确认 PATH                                                            |
+| 安装时提示 `incompatible-version`               | 核对 `dsh --version` 为 `^0.3.0-rc.4`、Node 为 `^24.22.3` 或 `>=26.13.1`                                              |
+| 开通失败在 SSH / 哈希步骤                       | 重跑 `ssh -o BatchMode=yes ... root@YOUR_VPS_IP "echo SSH_OK"`；确认 root 公钥登录与服务器出网正常                    |
+| 开通成功但「宿主信任入口」显示待加入            | 面板点「加入信任列表」；看提示是否 configEditor 不可用或被 home patch 覆盖，按[宿主信任配置](#宿主信任配置)手写后重启 |
+| 新会话没有 `remote_access_*` 工具               | 安装后重启 `dsh web` 并新开对话；确认插件加载日志与 profile 选择。面板本身不依赖 agent 工具                           |
+| 页面能打开但 `/api` 403、手机停在加载或空白     | `connection.trustedHosts` 是否包含实际访问的 IP/域名，修改后是否重启                                                  |
+| 页面打不开、连接超时                            | 服务器安全组是否放行 `80`（HTTPS 放行 `443`）；Caddy 是否运行；本机网络或代理是否干扰移动网络                         |
+| 面板虚拟手机显示暂时离线                        | 隧道进程未运行：在电脑上启动 `dsh web`，点面板「检测连接」或稍等自动重连                                              |
+| 重启 DSH 后手机入口未恢复、状态显示自启动已关闭 | 在「当前连接」打开「随 DSH 启动自动连接」开关，开启会立即恢复；或点更新重新开通当前会话，开关仍保持关闭到下次启动     |
+| 手机以前能用，现在跳到登录或 401                | cookie 默认 30 天到期，在面板重新「更新并重新开通」；或密码已用「更换密码」修改，用新密码登录                         |
+| 自动生成的密码没保存                            | 在面板「更换密码」设置新的 `password`（至少 8 位、与旧密码不同），或让 agent 调用 `remote_access_rotate`              |
+| 域名 HTTPS 申请证书失败                         | 域名 A 记录、80/443 公网可达、ACME 出网、机房备案策略；先用 IP + HTTP 验证链路                                        |

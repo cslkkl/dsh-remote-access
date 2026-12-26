@@ -4,16 +4,16 @@
 
 ## 文件
 
-| 文件              | 职责                                                                                                                       | 被谁依赖       | 改后必测                                                                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `index.js`        | 插件入口：`apply()` 注册 4 个工具与可选面板 API；状态恢复、密码哈希、隧道自动重连与清理；`describePanelState` 输出脱敏状态 | DSH loader     | 模拟 ctx 跑 `apply()` 并立即清理，确认 4 个工具注册且不发起真实连接；面板状态不泄漏密钥                                          |
-| `panel-api.js`    | `/dsh-remote-access/*` Host API：脱敏状态、只读 `/preflight` 自动检测、开通、停隧道、换密、自动维护 `trustedHosts`         | `index.js`     | `auth:required`；非法 JSON 400；自动信任只追加且幂等；状态不含 `gateSecret` / `passwordHash`；预检不写远端或宿主且不返回私钥内容 |
-| `client/index.js` | DSH Client 半端：原生模块加载器 bundle、侧栏入口、整页面板、自动检测状态卡、四机型可交互虚拟手机、中英词典                 | DSH Web loader | `npm run check` + `npm run smoke`；在真实 DSH Web 验证入口、自动检测、手机内点击/输入/聊天/抽屉、响应式、浅/深主题与无控制台报错 |
-| `cookie-sign.js`  | 复刻宿主的 browser-session cookie 算法                                                                                     | `index.js`     | 与真实宿主比对：签出的 cookie 名与值能被 `/api` 接受                                                                             |
-| `caddy.js`        | 生成站点片段/主配置、远端部署与回滚脚本、探活脚本                                                                          | `index.js`     | 片段不含全局块；main import 路径正确；base64 往返一致；Caddy validate 通过                                                       |
-| `ssh.js`          | SSH 执行、反向隧道 spawn、TCP 探活、子进程错误兜底与 stderr 排空                                                           | `index.js`     | `sshExec` 能跑通一条 `echo`；缺 `ssh` 时 `spawn` 的 error 不拖垮宿主                                                             |
-| `config.js`       | 默认值与配置校验，零依赖                                                                                                   | `index.js`     | 缺字段取默认；非法值抛错；`scheme: https` 无 `domain` 抛错                                                                       |
-| `state.js`        | 状态落盘、会话标记/随机密码生成                                                                                            | `index.js`     | 写入后能读回；`generateGateSecret`/`generatePassword` 长度与字符集正确                                                           |
+| 文件              | 职责                                                                                                                           | 被谁依赖       | 改后必测                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.js`        | 插件入口：`apply()` 注册 4 个工具与可选面板 API；状态恢复、密码哈希、隧道自动重连与清理；`describePanelState` 输出脱敏状态     | DSH loader     | 模拟 ctx 跑 `apply()` 并立即清理，确认 4 个工具注册且不发起真实连接；面板状态不泄漏密钥                                                  |
+| `panel-api.js`    | `/dsh-remote-access/*` Host API：脱敏状态、只读 `/preflight` 自动检测、开通、停隧道、换密、自启动开关、自动维护 `trustedHosts` | `index.js`     | `auth:required`；非法 JSON 400；`/auto-start` 只收布尔值并持久化；自动信任只追加且幂等；状态不含 `gateSecret` / `passwordHash`；预检只读 |
+| `client/index.js` | DSH Client 半端：原生模块加载器 bundle、侧栏入口、整页面板、自动检测状态卡、自启动开关、四机型可交互虚拟手机、中英词典         | DSH Web loader | `npm run check` + `npm run smoke`；在真实 DSH Web 验证开关状态、自动检测、手机内点击/输入/聊天/抽屉、响应式、浅/深主题与无控制台报错     |
+| `cookie-sign.js`  | 复刻宿主的 browser-session cookie 算法                                                                                         | `index.js`     | 与真实宿主比对：签出的 cookie 名与值能被 `/api` 接受                                                                                     |
+| `caddy.js`        | 生成站点片段/主配置、远端部署与回滚脚本、探活脚本                                                                              | `index.js`     | 片段不含全局块；main import 路径正确；base64 往返一致；Caddy validate 通过                                                               |
+| `ssh.js`          | SSH 执行、反向隧道 spawn、TCP 探活、子进程错误兜底与 stderr 排空                                                               | `index.js`     | `sshExec` 能跑通一条 `echo`；缺 `ssh` 时 `spawn` 的 error 不拖垮宿主                                                                     |
+| `config.js`       | 默认值与配置校验，零依赖                                                                                                       | `index.js`     | 缺字段取默认；非法值抛错；`scheme: https` 无 `domain` 抛错                                                                               |
+| `state.js`        | 状态落盘、会话标记/随机密码生成                                                                                                | `index.js`     | 写入后能读回；`generateGateSecret`/`generatePassword` 长度与字符集正确                                                                   |
 
 ## 关键导出
 

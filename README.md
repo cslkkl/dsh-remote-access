@@ -35,6 +35,7 @@
 - **可交互的虚拟手机**：iPhone 15 Pro、iPhone SE、Android 360、Pixel 8 Pro 四款屏幕；鼠标即手指。登录页用户名/密码是真实输入框，与左侧表单双向同步，点「开通并登录」会直接提交真实表单；已连接后可点「继续会话 / 新建对话」、在手机里输入并发送消息体验交互演示、点返回、打开「连接详情」抽屉并跳到真实入口；离线画面可点「重新检测连接」。
 - **填写一次即可开通**：自动生成 16 位密码、调用 Caddy 生成 bcrypt 哈希、安装并回滚校验 Caddy 配置、建立 SSH 反向隧道，还会把入口并入宿主 `connection.trustedHosts`。
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
+- **随 DSH 启动自动连接开关**：在「当前连接」卡片里一键切换并持久保存。开启时下次打开本机 DSH 自动拉起隧道；关闭后下次启动保持不连接，当前已在运行的隧道不变，可手动断开。再打开开关会立即恢复当前会话的托管连接。
 - **只用自己的服务器**：本机主动外连建立 SSH 反向隧道，服务器入口只绑回环；没有公共中转，也不把本机 DSH 端口暴露到公网。
 - **零运行时依赖，真机已验证**：纯 Node ESM 与原生 React 模块加载器，无编译步骤、无第三方运行包；页面与 WebSocket 在手机经自建服务器访问已跑通。
 
@@ -45,10 +46,10 @@
 ### 1. 安装并重启
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.5.0/dsh-remote-access-0.5.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.6.0/dsh-remote-access-0.6.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.5.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.6.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
 

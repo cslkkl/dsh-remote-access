@@ -51,12 +51,12 @@ Caddy（服务器 :80 或 :443）
 - **位置**：Client 半端在 `sidebar.panellist` 注册 `id=dsh-remote-access` 的固定入口，并在 root 作用域 `main` keyed slot 用同名 key 注册整页组件。宿主负责面板选择、折叠、键盘和路由；插件不替换应用根，也不操作兄弟 DOM。
 - **样式**：原生 React 组件，不 import 宿主 Client 包；只用 `--dsw-alias-*` 主题 token、状态色和自绘 SVG。设备边框与品牌渐变属于预览 artwork。所有文案走 Client `locale` 的 `zh` / `en` 词典。
 - **Host API**：`lib/panel-api.js` 通过可选 `ctx.inject(['webServer'])` 注册 `/dsh-remote-access` prefix 路由，`auth: 'required'` 复用宿主鉴权。没有 `webServer` 的 profile 只跳过面板 API，四个 agent 工具照常注册。
-- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现，避免面板与对话走两套逻辑。
+- **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容，并输出 `autoStart` 与当前会话的 `autoReconnect`；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现，避免面板与对话走两套逻辑；`POST /auto-start` 持久保存启动开关，开启时立即恢复当前会话托管连接，关闭时保持当前隧道不变。
 - **自动检测**：`POST /preflight` 是无写入预检。它从本机发现 `ssh` 版本、`~/.ssh` 的 `id_ed25519`/`id_ecdsa`/`id_rsa`（只读 `.pub` 算 SHA256 指纹，不读取私钥正文）、宿主 `webServer.getOrigin()` 与本机 DSH 端口；用户填了 VPS 后先做 3 秒 TCP 探测，再 key-only SSH 只读输出 `id -u`、`/etc/os-release`、`command -v caddy` 与远端隧道监听状态。它不安装 Caddy、不改服务器、不提交密码、不写 `trustedHosts`。Client 在地址/端口/密钥变化后防抖并取消旧请求，自动回填检测到的默认密钥路径。
 - **密码边界**：面板只在 `POST /setup` 的当次 JSON 响应里把自动生成的明文密码交回已登录页面；不写状态、不进日志。请求中的明文密码同样不落日志。
 - **自动信任**：面板在 `setup` / `rotate` 成功后通过宿主 `configEditor.configuration()` 找 `connection` 行，用 `editRow` 仅追加缺少的 authority；已有项不重复写。宿主无 `configEditor`、行被关闭或更高层 overlay 覆盖时返回 `trust.available=false` 或 `error`，面板显示待加入并保留手工 YAML 路径。
 - **可交互虚拟手机**：纯 React 状态驱动，四种逻辑屏幕宽度 360–412px，渲染登录挑战、开通中、已连接 DSH 移动首页/聊天或离线状态。屏幕内是真实 `button` / `input`，鼠标即手指：登录输入与主表单双向同步，登录按钮聚焦服务器或 `requestSubmit` 触发真实开通；连接胶囊打开详情抽屉并可跳真实入口，继续/新建会话与回车/发送按钮更新本地演示消息，离线按钮调用真实只读探活。消息只存在组件状态，不发给真实 DSH，不是真实设备投屏，也不嵌入 iframe。真实面板在 ≤860px 断点切为单列布局且无横向溢出。
-- **持久化补充**：状态文件新增保存 `sshKeyPath` 与 `localPort`，面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连；旧状态缺字段时回落配置默认值。
+- **持久化补充**：状态文件保存 `sshKeyPath`、`localPort` 与 `autoStart`（默认 true，旧状态缺字段按 true）；面板填过的自定义私钥路径在 DSH 重启后仍用于自动重连。开关只写 `autoStart`，不在关闭时杀当前隧道；`setup` 写状态时保留当前开关值，`rotate` 展开旧状态保留。
 
 ## 关键契约
 
@@ -99,7 +99,8 @@ Caddy（服务器 :80 或 :443）
 
 ### 隧道生命周期
 
-- `apply()` 加载时先合并状态文件，再自动 `spawnTunnel`；子进程退出后每 5 秒重试（除非插件已卸载或用户 `remote_access_stop`）。
+- `apply()` 加载时先合并状态文件并读取 `autoStart`（缺省 true）到 `autoStartEnabled`；启动回调把本次会话的 `autoReconnect` 设为该值，再按条件 `spawnTunnel`。因此关闭开关后重启不建隧道、不调度重试；开关开启时恢复自动重连并立即 `autoTunnel()`。
+- `remote_access_setup` 可手工建立当前会话隧道，不改变持久 `autoStart`；因此关闭自启动后仍能临时人工开通，下次启动继续遵守关闭值。`remote_access_stop` 继续只设置本次 `autoReconnect=false` 并立即断线。
 - `spawn` 失败（例如本机缺少 `ssh`）只发 `error` 不发 `exit`：`spawnTunnel` 自身留错误兜底并排空 stderr，`apply()` 同时监听 `error` 与 `exit`，共用去重后的重试调度；插件清理与 `stop` 会取消重连定时器。
 - `remote_access_setup` 也走同一个 `spawnManagedTunnel`，确保后续断线也会重连。
 - `remote_access_stop` 设置 `autoReconnect=false` 并结束子进程，本次进程生命周期内不再拉起；`setup` 会重新启用。

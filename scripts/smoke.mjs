@@ -342,6 +342,7 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
   const stateValue = {
     configured: true,
     tunnelAlive: true,
+    autoStart: true,
     vpsHost: '203.0.113.10',
     domain: '',
     scheme: 'http',
@@ -393,6 +394,10 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
       status: async () => ({ configured: true, tunnelAlive: true, remoteListening: true, notes: [] }),
       stop: async () => ({ stopped: true }),
       rotate: async () => ({ ok: true }),
+      setAutoStart: async (enabled) => {
+        stateValue.autoStart = enabled
+        return { enabled }
+      },
     },
   )
   assert.equal(route.auth, 'required')
@@ -438,6 +443,12 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
   assert.ok(Array.isArray(preflight.body.local.keys))
   assert.equal(typeof preflight.body.local.recommendedKeyPath, 'string')
   assert.equal(preflight.body.trust.authority, '')
+  const autoOff = await call('POST', '/dsh-remote-access/auto-start', '{"enabled":false}')
+  assert.equal(autoOff.status, 200)
+  assert.equal(autoOff.body.result.enabled, false)
+  assert.equal(autoOff.body.state.autoStart, false)
+  const autoBad = await call('POST', '/dsh-remote-access/auto-start', '{"enabled":"no"}')
+  assert.equal(autoBad.status, 400)
 })
 
 await checkAsync('缺少 ssh 客户端时子进程错误被接管，不拖垮宿主', async () => {

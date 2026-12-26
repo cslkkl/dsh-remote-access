@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-access",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "DeepSeek Harness 插件：DSH 专属远程访问面板 + 实时虚拟手机预览，用自有云服务器、反向 SSH 隧道与 Caddy 密码门禁，把本机 DSH 带到手机浏览器。",
   "type": "module",
   "main": "./lib/index.js",
