@@ -13,6 +13,7 @@
 - Host 通过可选 `inject(['webServer'])` 注册受宿主 `auth: 'required'` 保护的 `/dsh-remote-access/*` API；操作直接调用既有工具 execute，状态单独输出脱敏快照。
 - 面板 `setup` / `rotate` 成功后用宿主 `configEditor.editRow` 幂等追加 `connection.trustedHosts`；失败时保留结果并给出待加入状态与手工路径。
 - 虚拟手机不嵌 iframe、不读取真实设备：用同一份 React 表单与连接状态实时渲染登录、开通中、已连接 DSH 首页或离线四种画面，支持四种屏幕规格。
+- 0.4 在表单顶部加入自动检测：Host `/preflight` 只读发现本机 OpenSSH、默认私钥与 `.pub` 指纹、实际 DSH 端口，以及 VPS 的 TCP、免密登录、root、发行版、Caddy 与隧道监听状态；Client 防抖并在输入变化时取消旧请求，自动回填密钥路径，失败给出对应修复提示。
 - Client 是不依赖构建的纯 JS 模块加载器 bundle，只 `require('react')`；状态文件新增保存 `sshKeyPath` 与 `localPort`，确保面板填的自定义私钥重启后仍生效。
 
 ## 替代方案（强制）

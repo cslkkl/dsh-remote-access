@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { Readable } from 'node:stream'
 
 const mod = await import('../lib/index.js')
 const config = await import('../lib/config.js')
@@ -305,6 +306,23 @@ check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () =
   assert.equal(panelApi.matchesTrusted(['203.0.113.10'], '203.0.113.10'), true)
   assert.equal(panelApi.matchesTrusted(['dsh.example.com'], 'dsh.example.com:8443'), true)
   assert.equal(panelApi.matchesTrusted(['other.example.com'], 'dsh.example.com'), false)
+  const ready = panelApi.parseRemoteProbe({
+    code: 0,
+    stdout: 'DSH_RA_REMOTE_OK\nuid=0\nos=Ubuntu 24.04 LTS\ncaddy=installed\ntunnel=listening\n',
+    stderr: '',
+  })
+  assert.equal(ready.ok, true)
+  assert.equal(ready.root, true)
+  assert.equal(ready.os, 'Ubuntu 24.04 LTS')
+  assert.equal(ready.caddyInstalled, true)
+  assert.equal(ready.tunnelListening, true)
+  const denied = panelApi.parseRemoteProbe({
+    code: 255,
+    stdout: '',
+    stderr: 'Permission denied (publickey).',
+  })
+  assert.equal(denied.ok, false)
+  assert.equal(denied.errorCode, 'auth')
 })
 
 /** 异步检查，用于需要真实子进程或等待应用初始化的用例。 */
@@ -365,6 +383,7 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
           route = value
           return () => {}
         },
+        getOrigin: () => 'http://127.0.0.1:4321',
       },
       logger: { error() {} },
     },
@@ -377,7 +396,7 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
     },
   )
   assert.equal(route.auth, 'required')
-  const call = async (method, url) => {
+  const call = async (method, url, body) => {
     let text = ''
     const response = {
       statusCode: 0,
@@ -391,7 +410,10 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
         this.headersSent = true
       },
     }
-    await route.handler({ method, url }, response)
+    const request = Readable.from(body === undefined ? [] : [Buffer.from(body)])
+    request.method = method
+    request.url = url
+    await route.handler(request, response)
     return { status: response.statusCode, body: JSON.parse(text) }
   }
   const before = await call('GET', '/dsh-remote-access/state')
@@ -408,6 +430,14 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
   const again = await call('POST', '/dsh-remote-access/trust')
   assert.equal(again.body.ok, true)
   assert.equal(edits, 1, '已信任时不应重复写宿主配置')
+  const preflight = await call('POST', '/dsh-remote-access/preflight', '{}')
+  assert.equal(preflight.status, 200)
+  assert.equal(preflight.body.remote.skipped, true)
+  assert.equal(preflight.body.local.dsh.port, 4321)
+  assert.equal(typeof preflight.body.local.ssh.available, 'boolean')
+  assert.ok(Array.isArray(preflight.body.local.keys))
+  assert.equal(typeof preflight.body.local.recommendedKeyPath, 'string')
+  assert.equal(preflight.body.trust.authority, '')
 })
 
 await checkAsync('缺少 ssh 客户端时子进程错误被接管，不拖垮宿主', async () => {

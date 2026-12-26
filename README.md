@@ -14,10 +14,11 @@
   <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/runtime-0%20deps-34d399.svg" alt="Zero runtime dependencies"></a>
 </p>
 
-<p><b>DSH 专属远程访问面板：填一次服务器信息，把电脑上的 DeepSeek Harness 带到手机浏览器。</b></p>
+<p><b>DSH 专属远程访问面板：自动检测本机与服务器配置，填一次服务器信息，把电脑上的 DeepSeek Harness 带到手机浏览器。</b></p>
 
 <p>
-  在左侧栏打开「远程访问」，填好 VPS 与登录方式，面板自动配置 Caddy、密码门禁、反向 SSH 隧道，并把入口加入宿主信任列表。<br>
+  在左侧栏打开「远程访问」，面板会先自动检测 OpenSSH、本机密钥、免密登录、服务器系统、Caddy 与隧道状态，并自动填好检测到的密钥路径。<br>
+  填好 VPS 与登录方式后，面板自动配置 Caddy、密码门禁、反向 SSH 隧道，并把入口加入宿主信任列表。<br>
   右侧的虚拟手机会实时映出当前填写内容与连接状态，还能切换 iPhone、小屏与 Android 机型检查移动端效果。
 </p>
 
@@ -30,6 +31,7 @@
 ## 为什么是它
 
 - **DSH 原生专属面板**：左侧栏固定入口 + 独立主页面，视觉继承 DSH 浅色/深色主题，不再只靠对话里的工具。
+- **自动检测配置，填前先体检**：打开面板自动发现本机 OpenSSH、`~/.ssh` 常用私钥与指纹并回填私钥路径；输入 VPS 后自动做只读预检：TCP/SSH 端口是否可达、key-only 免密登录、是否 root、服务器发行版、Caddy 是否已装、隧道端口是否监听、计划入口是否已受信任；失败直接给出对应修复提示。
 - **实时虚拟手机**：iPhone 15 Pro、iPhone SE、Android 360、Pixel 8 Pro 四款屏幕；表单里输入的地址、用户名、密码与 HTTPS 状态会立即映到手机登录页，开通后切换为 DSH 手机界面或离线状态。
 - **填写一次即可开通**：自动生成 16 位密码、调用 Caddy 生成 bcrypt 哈希、安装并回滚校验 Caddy 配置、建立 SSH 反向隧道，还会把入口并入宿主 `connection.trustedHosts`。
 - **可控的日常操作**：查看隧道、服务器端口与宿主信任状态；检测连接、断开隧道、更换密码；自动生成的密码只在开通结果中出现一次。
@@ -43,10 +45,10 @@
 ### 1. 安装并重启
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.3.0/dsh-remote-access-0.3.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.4.0/dsh-remote-access-0.4.0.tgz
 ```
 
-也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.3.0`。
+也可以安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.4.0`。
 
 重启 `dsh web`，刷新页面；左侧栏会出现带图标的 **远程访问**。
 
@@ -55,17 +57,17 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 ### 2. 在面板里填一次
 
-打开左侧「远程访问」，按页面上的三步说明填写：
+打开左侧「远程访问」，先看「自动检测配置」的结果：SSH 缺失、密钥不存在、端口不可达、非 root 或免密失败都会直接提示。检测到默认私钥时路径会自动回填，然后按页面上的三步说明补全：
 
-| 字段                  | 填什么                                           |
-| --------------------- | ------------------------------------------------ |
-| 服务器地址            | VPS 公网 IP 或主机名，必填                       |
-| SSH 用户 / 端口       | 默认 `root` / `22`；需要 root 权限安装 Caddy     |
-| SSH 私钥路径          | 可选；留空使用本机默认密钥 `~/.ssh/id_ed25519`   |
-| 访问域名              | 可选；填了自动走 HTTPS，留空用 `http://IP`       |
-| 手机登录用户名 / 密码 | 用户名默认 `dsh`；密码留空自动生成 16 位随机密码 |
+| 字段                  | 填什么                                                                  |
+| --------------------- | ----------------------------------------------------------------------- |
+| 服务器地址            | VPS 公网 IP 或主机名，必填                                              |
+| SSH 用户 / 端口       | 默认 `root` / `22`；需要 root 权限安装 Caddy                            |
+| SSH 私钥路径          | 检测到 `~/.ssh/id_ed25519` 等常用密钥时自动回填；也可手填自定义绝对路径 |
+| 访问域名              | 可选；填了自动走 HTTPS，留空用 `http://IP`                              |
+| 手机登录用户名 / 密码 | 用户名默认 `dsh`；密码留空自动生成 16 位随机密码                        |
 
-点 **开通手机访问**。面板会显示进度，成功后给出手机入口、用户名和一次性随机密码；同时自动把入口加入宿主 `connection.trustedHosts`，并把私钥路径写入状态文件，重启后也能自动重连。
+继续修改地址、端口或密钥时，预检会自动重新运行。点 **开通手机访问**，面板显示进度，成功后给出手机入口、用户名和一次性随机密码；同时自动把入口加入宿主 `connection.trustedHosts`，并把私钥路径写入状态文件，重启后也能自动重连。
 
 ### 3. 用手机打开
 

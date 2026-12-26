@@ -38,11 +38,27 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 ### 面板上有什么
 
 - **三步说明**：准备服务器、填写并开通、手机打开；第一次用不必先读长文档。
+- **自动检测配置**：打开即检测本机环境并给出彩色状态卡；地址/端口/密钥变化后自动重新预检，不需要先点按钮。
 - **一次填写表单**：服务器地址、SSH 用户与端口、可选私钥路径、可选域名、手机登录用户名与密码。留空项使用安全默认值，提交按钮会显示配置进度。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
 - **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可检测连接、断开隧道、加入信任列表、打开入口。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
 - **虚拟手机实时预览**：右侧虚拟手机会随表单输入和连接状态实时变化，见下一节。
+
+### 自动检测配置
+
+面板把只读预检放在表单顶部，用状态点区分通过、待处理与失败：
+
+- **本机 SSH**：查找系统 `ssh` 客户端并读取版本；缺失时给出安装提示。
+- **本机密钥**：扫描 `~/.ssh/id_ed25519`、`id_ecdsa`、`id_rsa`，只读取对应的 `.pub` 计算 SHA256 指纹，不读取或返回私钥内容；检测到首选密钥会自动回填「SSH 私钥路径」，手填不存在的路径会标红。
+- **SSH 免密登录**：填好服务器地址后自动做只读探测，区分 TCP 端口不可达、DNS/主机密钥/权限认证失败、超时，以及已连接但不是 root 的情况，并给出对应排查提示。
+- **服务器系统与权限**：通过 `id -u` 与 `/etc/os-release` 读取是否 root、发行版名称。
+- **服务器 Caddy**：仅用 `command -v caddy` 判断是否已安装；未安装时显示「首次开通时安装」，预检本身不改服务器。
+- **隧道端口**：检查服务器回环端口是否已有 SSH 监听；未监听显示「尚未监听」，不视为预检失败。
+- **计划入口的宿主信任**：根据当前填写的 IP/域名判断是否已在 `connection.trustedHosts`；未信任但可自动写入时显示「开通时自动加入」，宿主无 `configEditor` 时显示需手工配置。
+- **本机 DSH**：显示宿主实际提供的监听地址与端口；若与插件 `localPort` 不一致会提示隧道目标会偏。
+
+自动预检在输入变化后约 0.75 秒防抖触发；修改时旧的请求会被取消。它是只读检查：不安装 Caddy、不写服务器配置、不提交密码、不修改宿主信任列表；真正写入只发生在点击「开通手机访问」或「加入信任列表」之后。使用修改后的服务器地址、用户、端口或密钥时会自动重新检测，也可点「重新检测」立即刷新。
 
 ### 虚拟手机怎么映的
 
@@ -105,10 +121,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.3.0/dsh-remote-access-0.3.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.4.0/dsh-remote-access-0.4.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.3.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-access 0.4.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -120,7 +136,7 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 
    首次保持默认端口 `3080`。在打开的页面中可按提示继续；「设置 → 模型」里的 API Key 只影响对话能力，**开通手机访问本身不依赖模型**，可稍后再配。左侧栏应出现「远程访问」。
 
-8. **在面板里填一次**：点左侧「远程访问」，填写下表中的字段后点「开通手机访问」。首次在服务器安装 Caddy 可能需要一两分钟，保持页面打开。
+8. **看自动检测并补全表单**：点左侧「远程访问」，顶部「自动检测配置」会显示 OpenSSH、找到的本机密钥、本机 DSH 地址；生成过默认密钥时「SSH 私钥路径」已自动回填，无需照抄旧电脑路径。填入服务器地址后会自动检测免密 SSH、root、服务器系统与 Caddy 状态，按状态卡提示修正后再点「开通手机访问」。首次在服务器安装 Caddy 可能需要一两分钟，保持页面打开。
 
    | 字段            | 填写说明                                                                  |
    | --------------- | ------------------------------------------------------------------------- |
@@ -143,7 +159,7 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.3.0/dsh-remote-access-0.3.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.4.0/dsh-remote-access-0.4.0.tgz
 ```
 
 ### Git 标签
@@ -151,7 +167,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.3.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.4.0
 ```
 
 ### 源码目录
