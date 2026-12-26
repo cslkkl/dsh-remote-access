@@ -1,0 +1,82 @@
+name: 报告问题 / Bug report
+description: 安装、连接、隧道、手机登录或兼容性出现异常
+title: '[Bug] '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先看 [使用指南](https://github.com/cslkkl/dsh-remote-access/blob/main/docs/GUIDE.md) 的故障排查。
+
+        **不要粘贴真实密码、SSH 私钥、`.credentials.yaml`、状态文件、cookie、bcrypt 哈希或不想公开的服务器地址。** 安全漏洞请走 [SECURITY.md](https://github.com/cslkkl/dsh-remote-access/blob/main/SECURITY.md)，不要公开提交。
+  - type: dropdown
+    id: install
+    attributes:
+      label: 安装方式
+      options:
+        - GitHub Release tarball
+        - GitHub/Git 标签
+        - 源码目录
+        - 其它
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: 版本与系统
+      description: 插件版本、DSH 版本、Node 版本、本机操作系统
+      placeholder: dsh-remote-access 0.2.1 / DSH 0.3.0-rc.4 / Node 24.22.3 / Windows 11
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: 服务器与入口
+      description: 只写发行版和连接方式，不要写真实 IP、域名、用户名或密钥路径
+      placeholder: Ubuntu 24.04 / root SSH 公钥 / IP + HTTP
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 出问题的阶段
+      options:
+        - 安装插件或重启 DSH
+        - 主机信任列表或 403
+        - SSH 免密或 remote_access_setup
+        - 手机打开、登录或 WebSocket
+        - remote_access_rotate 或续期
+        - 其它
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: 按实际顺序写出做了什么，以及对话里给 agent 的指令（删去敏感信息）
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果与已脱敏日志
+      description: 可贴 remote_access_status 输出或错误文本，先删掉敏感信息
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我搜索过现有 issue 与使用指南
+          required: true
+        - label: 我已从内容中移除密码、密钥、cookie、哈希和敏感地址
+          required: true

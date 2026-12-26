@@ -1,0 +1,40 @@
+name: 功能建议 / Feature request
+description: 提一个具体的使用场景或改进方向
+title: '[Feature] '
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先说清要解决的实际问题，再谈实现方式。安全问题请走私密漏洞报告，不要发在这里。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 遇到什么问题
+      description: 现在怎么用、哪里卡住、影响谁
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的行为
+      description: 如果用过同类工具，也可以写它怎么处理
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 试过的替代办法
+      description: 手动配置、其它工具或临时绕过方式
+  - type: textarea
+    id: environment
+    attributes:
+      label: 使用环境（可选）
+      description: DSH 版本、操作系统、服务器发行版、是否有域名；不要写敏感信息
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意提交实现或文档 PR（可以先讨论方案）

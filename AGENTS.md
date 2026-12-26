@@ -8,6 +8,7 @@
 - 设计决策与依据 → [.agents/notes/](.agents/notes/)
 - 架构与防错清单 → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - 模块手册 → [lib/README.md](lib/README.md)
+- 用户门面 → [README.md](README.md)、[docs/GUIDE.md](docs/GUIDE.md)、[CONTRIBUTING.md](CONTRIBUTING.md)、[SECURITY.md](SECURITY.md)
 
 ## 常用命令
 

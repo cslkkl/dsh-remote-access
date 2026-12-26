@@ -1,0 +1,48 @@
+# 安全策略
+
+dsh-remote-access 把本机 DSH 的访问能力带到手机浏览器，安全边界是项目的第一优先级。
+
+## 报告漏洞
+
+请通过 GitHub 的私密漏洞报告提交：<https://github.com/cslkkl/dsh-remote-access/security/advisories/new>。
+
+不要在公开 issue、讨论或 PR 里放利用细节、真实域名/IP、SSH 私钥、`.credentials.yaml`、`$DSH_HOME/dsh-remote-access/remote-access.json`、`dshgate` cookie、宿主签名 cookie、bcrypt 哈希或一次性登录密码。
+
+报告尽量包含：
+
+- 受影响的版本、DSH 版本与操作系统；
+- 部署模式：IP + HTTP 或域名 + HTTPS、SSH 用户与权限、是否已有反向代理；
+- 最小复现步骤、实际影响与建议修复方向；
+- 已脱敏的相关日志。
+
+这是个人维护的开源项目，会尽力确认和修复，不承诺固定响应时限。请在修复发布后再公开细节。
+
+## 支持范围
+
+| 版本                                | 支持状态               |
+| ----------------------------------- | ---------------------- |
+| 最新 GitHub Release（当前 `0.2.x`） | 接收安全报告与修复     |
+| 更早版本或无标签的本地修改          | 建议先复测最新 Release |
+
+## 安全模型要点
+
+- 公网入口是使用者自己的 Caddy；密码校验成功后写 `dshgate` HttpOnly cookie，后续页面与 WebSocket 凭该 cookie 通过。
+- 反代注入的宿主 cookie 由本机 `.credentials.yaml` 的签名密钥预签；插件只在本机读取密钥，不向项目作者或第三方传输。
+- 密码只保存 bcrypt 哈希；明文经 SSH stdin 发往服务器端 `caddy hash-password`。
+- `remote_access_rotate` 必须携带新密码，同时重签哈希与 cookie；只换 cookie 不会撤销浏览器已缓存的 Basic 凭据。
+- 隧道远端监听只绑服务器回环 `127.0.0.1`，本机 DSH 保持回环监听。
+
+## 已知设计取舍
+
+- 无域名模式使用明文 HTTP，只适合可信网络中的首次验证；长期公网使用应配置域名 HTTPS。
+- 登录密码等价于远程操作这台电脑的权限；弱密码、复用密码或泄露带来的风险由部署者承担。
+- 插件以当前用户权限运行，并需要读取本机 DSH 凭据文件与操作 SSH 客户端；只从官方仓库 Release、Git 标签或审阅过的源码安装。
+- 插件只支持 Debian/Ubuntu 服务器与明文 HTTP 的本机 DSH 回环后端；宿主 `connection.trustedHosts` 与 `cookieMaxAgeDays` 需按指南配置。
+- npm 上同名 `dsh-remote-access` 是别的项目，与本仓无关；本仓通过 GitHub Release tarball 或 Git 地址分发。
+
+## 加固建议
+
+- 用 `workspace-write` 等较保守的 DSH 权限预设，危险操作保留确认。
+- 安全组只放行 SSH 与对外 Web 端口；`18080` 不对外开放。
+- 使用至少 12 位的不重复密码并保存在密码管理器；手机丢失后立即用新密码调用 `remote_access_rotate`。
+- 定期更新 DSH 与本插件；升级前看 Release 说明与 CI 状态。

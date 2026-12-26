@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用指南与故障排查
+    url: https://github.com/cslkkl/dsh-remote-access/blob/main/docs/GUIDE.md
+    about: 从空白电脑开始的安装步骤、配置项、工具说明与常见问题
+  - name: 私密报告安全漏洞
+    url: https://github.com/cslkkl/dsh-remote-access/security/advisories/new
+    about: 认证绕过、隧道或凭据问题请走私密报告，不要公开贴利用细节或敏感数据
+  - name: 下载最新 Release
+    url: https://github.com/cslkkl/dsh-remote-access/releases/latest
+    about: 获取可直接安装的 tarball 与版本说明

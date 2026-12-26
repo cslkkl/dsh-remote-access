@@ -16,9 +16,13 @@
     "!lib/AGENTS.md",
     "docs/ARCHITECTURE.md",
     "docs/DETAIL.md",
+    "docs/GUIDE.md",
     "locale/*.json",
     "cordis.patch.yml",
     "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "assets/hero.png",
     "icon.svg",
     "LICENSE"
   ],
