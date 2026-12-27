@@ -340,6 +340,18 @@ check('Client bundle 可在 DSH 模块加载器协议下注册主面板与侧栏
   for (const cleanup of cleanups) cleanup()
 })
 
+check('连接态手机预览嵌入同源真实 DSH iframe，已移除仿造首页与假聊天', () => {
+  const client = readFileSync(join(root, 'lib/client/index.js'), 'utf8')
+  assert.ok(client.includes("className: 'dra-pv-live-frame'"))
+  assert.ok(client.includes("src: '/'"))
+  assert.ok(client.includes("title: t('phone.liveActualTitle')"))
+  assert.ok(client.includes("className: 'dra-pv-live-loading'"))
+  assert.ok(client.includes("mode === 'connected' && 'is-action'"))
+  assert.ok(!client.includes('function DshHomeArt'))
+  assert.ok(!client.includes('sendMessage(fromHome)'))
+  assert.ok(!client.includes('phone.sampleReply)'))
+})
+
 check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () => {
   assert.equal(
     panelApi.targetAuthority({ scheme: 'http', publicPort: 80, vpsHost: '203.0.113.10' }),

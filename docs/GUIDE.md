@@ -43,7 +43,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
 - **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可切换「随 DSH 启动自动连接」与「DSH 退出后自动重启」、检测连接、断开隧道、加入信任列表、打开入口。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
-- **三系统可交互模拟真机**：右侧三台 2026 旗舰样本随表单与连接状态实时变化，鼠标就是手指，屏幕内输入框、按钮和抽屉都可操作，见下一节。
+- **三系统真机外观与真实 DSH 镜像**：右侧三台 2026 旗舰外壳随表单与连接状态切换；未开通时可预览填参，连接后手机框内直接加载本机真实 DSH 页面，可用鼠标在真实输入框和按钮上操作，见下一节。
 
 ### 自动检测配置
 
@@ -100,7 +100,7 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 
 ### 三系统模拟真机（iOS / Android / HarmonyOS）
 
-面板右侧只保留三台 2026 旗舰样本。它们不是截图，也不是共用一套壳换名字：每台按公开规格重建自己的屏幕比例、金属中框、圆角、摄像头开孔、状态栏、浏览器地址栏和壁纸色调；屏幕内控件仍是真实 HTML `button` / `input`，像摆在电脑桌面上的真机一样用鼠标点、聚焦、输入、回车和发送。整机 `role="group"`，不再是 `role="img"` 或 `aria-hidden`。
+面板右侧只保留三台 2026 旗舰样本。它们不是截图，也不是共用一套壳换名字：每台按公开规格重建自己的屏幕比例、金属中框、圆角、摄像头开孔、状态栏、浏览器地址栏和壁纸色调。**连接后手机屏幕直接嵌入真实本机 DSH 页面**，不是仿造的聊天首页。
 
 | 系统样本          | 型号与系统                                  | 屏幕公开规格                                  | 面板中的外观                                                                          |
 | ----------------- | ------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -110,15 +110,15 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 
 界面按各自物理比例渲染为 440×956、436×947、438×945 的逻辑视口（约 2.17:1、约 2.17:1、约 2.16:1），再统一缩放放进右侧卡片；三台高度接近，来回切换时手机不会跳动。机型标签只显示三台样本，下方元数据展示完整型号、系统版本与物理屏幕规格。
 
-> **能做到哪一层**：这些是零依赖的高保真交互模拟器，不是把 iOS 固件、Android/HyperOS 或 HarmonyOS 镜像跑在 Windows 上，也不是真实手机投屏。真实操作系统模拟器各自需要独立虚拟化、镜像授权与数 GB 运行时，不适合塞进 DSH 面板插件；这里做到的是外观、屏幕规格与触控反馈尽量接近真机，功能仍明确标注为交互演示。
+> **能做到哪一层**：外壳是零依赖的高保真真机外观，屏幕内容是**本机真实 DSH 应用**。连接状态用同源 `<iframe src="/">` 按该机逻辑宽度（440/436/438px）加载本机 DSH；因此实际欢迎页、会话列表、输入框、插件弹窗和滚动都由 DSH 渲染，输入与点击操作的是本机同一 DSH 实例和真实会话。它不运行 iOS/Android/HarmonyOS 固件，也不是远端手机屏幕投屏；未开通时的登录表单仅用于预览填参。
 
-- **机型切换**：iPhone 18 Pro Max、小米 18 Pro Max、Mate 90 Pro Max 三个标签一行排列，点击即切到对应 OS 皮肤并保留登录/聊天交互能力。
+- **机型切换**：iPhone 18 Pro Max、小米 18 Pro Max、Mate 90 Pro Max 三个标签一行排列，点击即切到对应 OS 外壳与 iframe 逻辑视口；连接时三台都镜像同一个真实 DSH 页面。
 - **登录页**：用户名、密码是真实输入框，与左侧主表单双向同步；`type=password` 原生以圆点显示。点手机上的登录按钮：未填服务器时自动滚动并聚焦左侧「服务器地址」；填了服务器时按钮变成「开通并登录」，直接提交真实开通表单。配置有修改时显示「更新并登录」并走同一开通流程。
 - **开通中**：显示“正在建立安全通道”的进度画面，无虚假可点控件。
-- **已连接的 DSH 首页**：点顶部图标、DSH 在线标记或绿色连接胶囊会打开「连接详情」底部抽屉；点「继续会话」打开带示例消息的聊天；点「新建对话」打开空会话并自动聚焦输入框；点底部输入框可打字，回车或点圆形发送箭头都追加一条用户消息与一条说明性回复。所有消息只存在于这个本地交互演示中，不会发送到真实 DSH。
-- **聊天页**：左上返回箭头回到首页；发送后自动滚到底部；助手回复明确标注“交互演示，没有发送到真实 DSH”；顶部 DSH 标记仍可打开连接详情。「连接详情」展示手机入口、登录用户、访问方式，并提供「打开真实入口」在新标签打开实际链接，同时关闭抽屉。
+- **已连接的真实页面**：`configured && tunnelAlive && 表单未修改` 时，手机屏幕卸载登录模拟并挂载 iframe `/`，加载期间显示加载遮罩；加载完成后的内容完全是本机 DSH。用户可以在 iframe 里用鼠标聚焦真实输入框、打字、点真实按钮；那里没有本地假消息、假回复或虚构绿色胶囊。首次使用或未配模型时出现 DSH 自己的引导弹窗，也属于真实页面。
+- **连接详情**：连接状态下外层浏览器地址栏是可聚焦的真实按钮，点击打开底部抽屉；显示手机入口、登录用户、访问方式，「打开真实入口」在新标签打开实际远程链接并关闭抽屉。账号、提示、菜单等交互都由 iframe 内真实 DSH 处理。
 - **离线页**：点「重新检测连接」会真实调用宿主 `remote_status` 探活并刷新面板状态。
-- **鼠标/键盘反馈**：可点击元素使用 `cursor:pointer` 与按下缩放；输入框有焦点边框；所有真实按钮可键盘聚焦。三台样本共享同一套已测试的真实登录/聊天状态机，切换只替换硬件与 OS 外观。真实会话仍由新标签页里的 DSH 处理；390px 宽度下切成单列，表单不横向溢出。
+- **鼠标/键盘反馈**：未开通的登录控件仍是真实 HTML `input/button`，与左侧表单同步；地址栏、机型标签可聚焦。连接后的真实输入框/按钮由 DSH 自己提供，实际 Chromium 已验证在 440×875 iframe 中加载 DSH、进入真实可编辑区域并接收键入。390px 面板宽度下切成单列，表单不横向溢出。
 
 ### 自动加入宿主信任列表
 
@@ -169,10 +169,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.12.0/dsh-remote-station-0.12.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.0/dsh-remote-station-0.13.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-station 0.12.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.13.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -207,13 +207,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.12.0/dsh-remote-station-0.12.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.0/dsh-remote-station-0.13.0.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.12.0/dsh-remote-station-0.12.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.0/dsh-remote-station-0.13.0.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -223,7 +223,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.12.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.13.0
 ```
 
 ### 源码目录
@@ -235,7 +235,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.13.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
@@ -340,7 +340,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源），不覆盖其它 Linux 发行版或原生 Windows 服务器。
 - 专属面板依赖 DSH Client 与 `webServer` 服务；官方 Desktop 内部同样提供。没有浏览器的 profile 仍可使用对话工具。Desktop 只实测官方 `0.4.0-rc.1` Windows x64，社区第三方桌面壳不在兼容承诺内。
-- 模拟真机是可交互的高保真外观/触控模拟器，按公开规格还原三台旗舰的物理比例与 OS 皮肤；没有运行真实 iOS/Android/HyperOS/HarmonyOS 固件，也不是远程投屏。登录、开通、重新检测和打开真实入口作用于本机/真实链接；继续/新建会话与发送消息只更新本地演示，不读取或写入真实 DSH 会话。
+- 手机预览是高保真外观壳＋真实本机 DSH 页面镜像；没有运行真实 iOS/Android/HyperOS/HarmonyOS 固件，也不是远端手机屏幕投屏。未开通的登录表单是模拟预览；连接后的 iframe 内输入/按钮直接作用于本机真实 DSH 会话。外层「连接详情 → 打开真实入口」打开实际远程链接；未开通阶段与「重新检测连接」只做表单/只读探活。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile；不满足时仍需手工配置 `trustedHosts`。
 - 单机单服务器一组连接参数；轮换密码或用户名通过面板或 `remote_access_rotate`（必须新密码）完成。
 - 插件不在后台自动重签到期 cookie；插件不判断服务器所在地或域名备案状态。
