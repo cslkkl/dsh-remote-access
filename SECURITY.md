@@ -1,6 +1,6 @@
 # 安全策略
 
-dsh-remote-access 把本机 DSH 的访问能力带到手机浏览器，安全边界是项目的第一优先级。
+dsh-remote-station（源码仓库 `dsh-remote-access`）把本机 DSH 的访问能力带到手机浏览器，安全边界是项目的第一优先级。
 
 ## 报告漏洞
 
@@ -45,7 +45,7 @@ dsh-remote-access 把本机 DSH 的访问能力带到手机浏览器，安全边
 - 登录密码等价于远程操作这台电脑的权限；弱密码、复用密码或泄露带来的风险由部署者承担。
 - 插件以当前用户权限运行，并需要读取本机 DSH 凭据文件与操作 SSH 客户端；只从官方仓库 Release、Git 标签或审阅过的源码安装。
 - 插件只支持 Debian/Ubuntu 服务器与明文 HTTP 的本机 DSH 回环后端；宿主 `connection.trustedHosts` 与 `cookieMaxAgeDays` 需按指南配置。
-- npm 上同名 `dsh-remote-access` 是别的项目，与本仓无关；本仓通过 GitHub Release tarball 或 Git 地址分发。
+- npm 上旧名 `dsh-remote-access` 是别的项目，与本仓无关。从 0.12.0 起本插件使用包名 `dsh-remote-station`，通过 GitHub Release tarball、Git 标签、源码目录或该 npm 包名分发。
 - 面板接口信任宿主 Web 鉴权与运行本机插件的用户；屏幕共享、公共电脑或恶意本机进程可读取页面里当次显示的密码与表单内容，需自行保护本机会话。
 
 ## 加固建议

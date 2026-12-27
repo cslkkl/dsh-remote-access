@@ -1,4 +1,4 @@
-# dsh-remote-access — 维护索引
+# dsh-remote-station — 维护索引
 
 ## 全局规则
 
@@ -19,11 +19,13 @@ npm run format       # Prettier 写回
 
 提交前保留 hooks：`.pre-commit-config.yaml` 自动 Prettier、语法、冒烟与文档自检；CI 只读运行 syntax/smoke/test/docs/lint。完整链接/锚点/换行用 maintenance-flow 脚本并排除 `dist`。
 
-## 当前交付与验证快照（v0.11.0 已发布）
+## 当前交付与验证快照（v0.12.0 改名候选，npm 待登录发布）
 
+- 包身份：npm 包名、Host export `name`、Cordis insert id/name、Client loader id 均为 `dsh-remote-station`；仓库 URL、`$DSH_HOME/dsh-remote-access` 状态/审计、`/dsh-remote-access/*` API、`remote_access_*` 工具、Client 内部 NS/KEY 与 Caddy 片段/日志路径保留旧名，保证真实部署与 UI 状态兼容。旧 npm 名是另一项目。
 - 能力：Web/Desktop 原生面板、自动检测、三系统可交互模拟真机、开通/停隧道/换密、启动开关、Web/Desktop 守护重启、设备与失败登录审计、可信/忘记/保留期。
 - 门禁：`npm run check` 13/13、Prettier 全绿；`npm run smoke` 22 条；`npm test` 9 条；`check-docs` 20 个受管 Markdown；链接 20 文件/42 links/0 warning；换行无不一致；naming 7 declarations。
-- 最终构建与发布：`v0.11.0` Release 已上线；`gh release download` 复核 `dsh-remote-access-0.11.0.tgz` 938050 bytes、SHA-256 `C34359521298D0AD39613EB1D38B38221FD06E50ACA402E9C682977D4457F90E` 与本地一致；CI [52072377916](https://github.com/cslkkl/dsh-remote-access/actions/runs/52072377916) 成功（含新 `npm test`）。
+- npm 发布候选：`dist/dsh-remote-station-0.12.0.tgz` 26 文件、938726 bytes、SHA-256 `C5BF8BBFAE68445602FFB11EC58F56F53AE0D338200838ACF46208076A0F3596`；`npm publish --dry-run --registry=https://registry.npmjs.org/` 成功列出 26 文件并提示本次 dry-run 需登录；官方 registry `npm whoami` 仍 ENEEDAUTH，尚未真正公开发布。新名安装到全新隔离 DSH Web 成功，真实 Chromium 实测侧栏/三样本/输入同步/焦点，无错误。
+- 真实本机 profile 迁移：备份后通过 CLI 添加 `dsh-remote-station` local link、移除旧依赖；profile `dependencies/bundles` 仅新名，`cordis.patch.yml` 原远程配置行 id/name 改为新名且保留敏感配置，`dsh --profile web --dump-config` exit0；原 `$DSH_HOME/dsh-remote-access` 状态/审计文件完整保留。正在运行的旧内存进程未重启，重启后加载新名。
 - 真实 VPS 审计闭环：通过真实 DSH Host `POST /sessions/setup` 部署到用户 VPS；手动修正 caddy 日志属主并恢复 active 后，真实公网入口携带 gate cookie 的自测请求返回 HTTP 200；`GET /sessions` 真实读到 1 条已认证设备记录（ready=true、total=1、unknown=1、logLines=1）。用户 DSH 进程在重启后为 v0.10 代码；v0.11 新失败解析/忘记界面在隔离 DSH 与合成数据验证，需用户再重启才在真实面板显示。
 - Caddy 真实事故：首次部署 root validate 留下 root 属主日志文件，导致 caddy permission denied/auto-restart 短暂不可用；已恢复并修复脚本预创建/双次 chown/600、reset-failed、重载后最多20秒稳定检查与失败回滚。复盘见 [docs/postmortem/2026-12-27-caddy-audit-log-permissions.md](docs/postmortem/2026-12-27-caddy-audit-log-permissions.md)。
 - 浏览器合成回归（v0.11 候选）：新设备红警、标可信、新增设备通知、401 次数/高频警告、忘记失败记录后计数清零、换密表单打开，无控制台错误；截图 `assets/audit-panel.png` 仅保留文档 IP。

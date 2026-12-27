@@ -24,7 +24,7 @@
 - `renderSiteBlock(options)` / `renderMainCaddyfile(options)` / `renderProvisionScript(options)` — 纯函数，无 IO。
 - `normalizeConfig(raw)` — 抛错式校验，不静默兜底。
 - `registerPanelApi(ctx, operations)` — 注册受宿主鉴权的面板接口；`operations` 由 `index.js` 绑定到既有工具 execute，避免逻辑分叉。
-- `lib/client/index.js` — 无 ESM import；外层 `window.__ModuleLoader__.load({ id:'dsh-remote-access', factory(require) })`，内部只 `require('react')`，不 import 宿主 Client 包。
+- `lib/client/index.js` — 无 ESM import；外层 `window.__ModuleLoader__.load({ id:'dsh-remote-station', factory(require) })`（0.12.0 包名；内部 NS/KEY 仍为旧名以兼容 UI 状态），内部只 `require('react')`，不 import 宿主 Client 包。
 
 ## 变更影响路由
 

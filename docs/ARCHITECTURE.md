@@ -48,7 +48,7 @@ Caddy（服务器 :80 或 :443）
 
 ## 0.3.x 的 DSH 专属面板
 
-- **位置**：Client 半端在 `sidebar.panellist` 注册 `id=dsh-remote-access` 的固定入口，并在 root 作用域 `main` keyed slot 用同名 key 注册整页组件。宿主负责面板选择、折叠、键盘和路由；插件不替换应用根，也不操作兄弟 DOM。
+- **位置**：从 0.12.0 起包身份为 `dsh-remote-station`，Client loader `id`、Host export `name`、Caddy loader insert `name` 与之对齐。为兼容既有链接安装的 UI 状态与词典，内部 locale namespace、`sidebar.panellist`/`main` key 仍为 `dsh-remote-access`；它们在插件内是稳定 slot/locale 键，不是 npm 包名。宿主负责面板选择、折叠、键盘和路由；插件不替换应用根，也不操作兄弟 DOM。
 - **样式**：原生 React 组件，不 import 宿主 Client 包；只用 `--dsw-alias-*` 主题 token、状态色和自绘 SVG。设备边框与品牌渐变属于预览 artwork。所有文案走 Client `locale` 的 `zh` / `en` 词典。
 - **Host API**：`lib/panel-api.js` 通过可选 `ctx.inject(['webServer'])` 注册 `/dsh-remote-access` prefix 路由，`auth: 'required'` 复用宿主鉴权。没有 `webServer` 的 profile 只跳过面板 API，四个 agent 工具照常注册。
 - **状态与操作**：`GET /state` 只读状态文件与进程内存，不访问 SSH，不返回 `gateSecret`、`passwordHash`、cookie 或私钥文件内容，并输出 `autoStart`、当前会话 `autoReconnect`、`autoRestart`、脱敏守护状态 `supervisor` 与 `runtime:{kind,origin,localPort}`；`GET /status` 才运行一次远程检测；`POST /setup|rotate|stop|trust` 调用同一份工具 execute 实现；`POST /auto-start` 持久保存启动开关；`POST /auto-restart` 校验布尔并启动/停止外部守护。开启守护失败时回滚 `autoRestart=false` 并返回错误。
@@ -142,7 +142,7 @@ Caddy（服务器 :80 或 :443）
 - [ ] 隧道端口仍只绑回环？
 - [ ] 卸载清理隧道子进程；stop 后不自动重连？
 - [ ] `npm pack --dry-run` 包含 `cordis.patch.yml`？
-- [ ] Client bundle 仍能通过 `window.__ModuleLoader__.load({id:'dsh-remote-access',...})` 加载，且只 require `react`？
+- [ ] Client bundle 仍能通过 `window.__ModuleLoader__.load({id:'dsh-remote-station',...})` 加载，且只 require `react`？内部 NS/KEY 仍与旧 UI 状态兼容？
 - [ ] 面板状态响应仍不含哈希、cookie 与旧入口密钥？自动信任写入是否只追加且幂等？`/preflight` 是否保持只读且不返回私钥内容？
 - [ ] 守护重启使用原 Node/CLI 参数且 `detached/stdio ignore`；正常退出标记与 `autoRestart=false` 可阻止拉起；关闭守护只杀守护自身？
 
@@ -154,6 +154,6 @@ Caddy（服务器 :80 或 :443）
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile。
 - 进程守护已实测 Windows 的 Node CLI `dsh web`（DSH `0.3.0-rc.4`）与官方 Desktop `0.4.0-rc.1`（Electron 44.11.5 / Node 24.22.3）；Desktop 重启使用同 exe 默认参数并继承 `DSH_HOME`/环境，真实窗口恢复。Linux/macOS Desktop、社区第三方 Electron 壳、OS 开机守护或任意崩溃堆栈修复不在本轮验证范围。Web 隐藏后台重启的令牌输出被忽略，本地已签发会话 cookie 与远端预签名 cookie 继续有效的前提是同一 `DSH_HOME`/profile；Desktop 正常关闭实测不重启。
 - 需要本机已运行 `dsh web` 并安装到该 profile，才随 DSH 自动拉隧道。
-- 通过 GitHub Release 的 tarball 或 Git 地址分发；公共 npm 的同名 `dsh-remote-access` 是另一个项目，本插件未发布到 npm。
+- 包名 `dsh-remote-station`；通过 GitHub Release 的 tarball、Git 地址、源码目录或 npm 包名分发。公共 npm 旧名 `dsh-remote-access` 是另一个项目；从 0.12.0 起包身份改名但 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具、Caddy 片段/日志与审计备份路径保持不变，确保已有部署升级后继续生效。
 - 反代注入的宿主 cookie 是静态预签值，默认 30 天；到期后需要重新 `setup` 续签（或用新密码调用 `rotate` 一并换密重签），插件不会在后台自动重签。
 - 单机单服务器一组连接参数；轮换密码/用户名通过 `remote_access_rotate` 完成，必须提供与旧密码不同的新密码。

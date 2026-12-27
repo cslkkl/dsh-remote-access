@@ -1,4 +1,4 @@
-# dsh-remote-access 使用指南
+# dsh-remote-station 使用指南
 
 把 DeepSeek Harness（DSH）映射到手机浏览器：用**你自己的一台云服务器**中转，不把本机 DSH 端口暴露到公网，也不用第三方内网穿透服务。
 
@@ -152,7 +152,7 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 
    ```powershell
    New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
-   ssh-keygen -t ed25519 -f "$HOME\.ssh\id_ed25519" -C "dsh-remote-access"
+   ssh-keygen -t ed25519 -f "$HOME\.ssh\id_ed25519" -C "dsh-remote-station"
    Get-Content "$HOME\.ssh\id_ed25519.pub"
    ```
 
@@ -169,10 +169,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.11.0/dsh-remote-access-0.11.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.12.0/dsh-remote-station-0.12.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.11.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.12.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -207,13 +207,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.11.0/dsh-remote-access-0.11.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.12.0/dsh-remote-station-0.12.0.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.11.0/dsh-remote-access-0.11.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.12.0/dsh-remote-station-0.12.0.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -223,7 +223,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.11.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.12.0
 ```
 
 ### 源码目录
@@ -235,7 +235,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：npm 公共仓库上的同名包 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址）。本插件只通过 GitHub Release、Git 地址或源码目录分发；执行 `dsh plugin add dsh-remote-access` 会装到另一个包。
+> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
@@ -291,8 +291,8 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 通常不用手工编辑：面板与 `remote_access_setup` 会把结果写入状态文件。需要固定初始值或修改高级项时，写进 profile 的 `cordis.patch.yml`：
 
 ```yaml
-- id: dsh-remote-access
-  name: dsh-remote-access
+- id: dsh-remote-station
+  name: dsh-remote-station
   config:
     vpsHost: 1.2.3.4 # 云服务器公网 IP 或域名
     sshUser: root

@@ -26,7 +26,7 @@ body:
     attributes:
       label: 版本与系统
       description: 插件版本、DSH 版本、Node 版本、本机操作系统
-      placeholder: dsh-remote-access 0.2.1 / DSH 0.3.0-rc.4 / Node 24.22.3 / Windows 11
+      placeholder: dsh-remote-station 0.12.0 / DSH 0.3.0-rc.4 / Node 24.22.3 / Windows 11
     validations:
       required: true
   - type: input

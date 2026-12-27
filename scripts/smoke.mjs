@@ -44,7 +44,8 @@ function check(name, fn) {
 check('插件导出 apply/inject/name', () => {
   assert.equal(typeof mod.apply, 'function')
   assert.deepEqual(mod.inject, ['tools'])
-  assert.equal(mod.name, 'dsh-remote-access')
+  assert.equal(mod.name, pkg.name)
+  assert.equal(mod.name, 'dsh-remote-station')
 })
 
 check('包清单声明 DSH bundle，且与插件入口名一致', () => {
