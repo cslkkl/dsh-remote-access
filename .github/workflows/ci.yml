@@ -28,6 +28,9 @@ jobs:
       - name: 冒烟测试
         run: npm run smoke
 
+      - name: 单元与回归测试
+        run: npm test
+
       - name: 文档网络自检
         run: npm run check:docs
 

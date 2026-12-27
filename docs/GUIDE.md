@@ -92,9 +92,11 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 - **哪些算登录**：Caddy `basic_auth` 拒绝记 401，插件忽略 401，只统计越过门禁的下游请求（含 WebSocket 101）。所以输入错密码的失败尝试不会冒充已登录设备；它也不等于完整入侵检测系统，不记录失败尝试次数或地理位置。
 - **新设备默认告警**：第一次出现在本机名单中的设备 `trusted=false`，汇总栏显示「N 台新设备待确认」，卡片用红色告警条提示；如果其中有你不认识的设备，直接点「更换密码并下线全部设备」打开换密表单，提交后旧密码、`dshgate` 会话值和新签发的 DSH cookie 一并失效。
 - **可信标记**：确认是自己的手机后可点「标为可信」，本地 `$DSH_HOME/dsh-remote-access/devices.json` 保存 `trusted/trustedAt` 与最早 `firstSeen`；后续日志合并保留该标记。面板打开期间若出现新的未确认设备 ID，会弹通知「发现新的未确认设备：浏览器 · IP」。取消可信会重新告警。
-- **数据最小化**：服务器日志是 Caddy 自己的 JSON access log，Caddy 默认隐藏 Cookie 与 Authorization，插件只解析 `remote_ip`、`User-Agent`、`ts`、`status`、`method`、`uri`，不读取或返回门禁 cookie、DSH cookie、密码或哈希。日志路径 `/var/log/caddy/dsh-remote-access-access.log`，2 MB 轮转保留 3 份、最长 168 小时；设备名单只写本机。
-- **部署**：新 `setup` 与 `rotate` 自动写入访问日志配置并创建 `/var/log/caddy` 权限；已配置的旧版本会显示「服务器尚未启用登录设备日志」，点「部署登录检测」会原密码、原门禁凭据只更新同版 Caddy 片段并平滑重载，不断现有登录。接口为 `GET /dsh-remote-access/sessions`、`POST /sessions/trust {id,trusted}`、`POST /sessions/setup`，全部复用宿主登录鉴权。
-- **安全边界**：IP+UA 是审计指纹，不是密码学身份。同一 NAT/同一 UA 可能合并、攻击者换 IP/UA 会显示为新设备；因此 `trusted` 只用于区分告警，不是单独的设备准入令牌，也做不到只踢某台设备。真正强制所有已登录浏览器下线要靠换密轮换。轮换后本机可信名单保留用于未来告警辨识，属于本地审计偏好而不是有效登录凭据。
+- **失败登录观察（401）**：同一个 Caddy 日志里 `status=401` 的 basic_auth 失败按 IP+UA 单独聚合，只记尝试次数、首末时间与路径，不记录提交的密码；它们不混入已登录设备名单。单来源累计至少 5 次显示「高频失败」橙色警告和总计统计。这是异常可见性，**不含自动限速或封禁**；Caddy 仍持续拒绝错误凭据。
+- **忘记记录与自动清理**：每台设备与每个失败来源都可点「忘记记录」，只删本机名单，不登出设备、不修改服务器；在线设备下一次请求仍会重新出现。自动保留设备记录 90 天/最多 200 台、失败来源 7 天/最多 100 个，旧记录在合并日志时清理。接口 `POST /sessions/forget {id,kind:"device"|"failure"}`。
+- **数据最小化**：服务器日志是 Caddy 自己的 JSON access log，Caddy 默认隐藏 Cookie 与 Authorization，插件只解析 `remote_ip`、`User-Agent`、`ts`、`status`、`method`、`uri`，不读取或返回门禁 cookie、DSH cookie、密码或哈希。日志路径 `/var/log/caddy/dsh-remote-access-access.log`，2 MB 轮转保留 3 份、最长 168 小时；设备与失败名单只写本机 `devices.json`（version 2）。
+- **部署**：新 `setup` 与 `rotate` 自动写入访问日志配置并创建 `/var/log/caddy` 权限；已配置的旧版本会显示「服务器尚未启用登录设备日志」，点「部署登录检测」会原密码、原门禁凭据只更新同版 Caddy 片段并平滑重载，不断现有登录。脚本在 `validate` 前后都创建/纠正日志文件属主与权限（caddy:caddy、600），避免 root 运行的 validate 留下 root 文件导致 caddy 服务退出；重载后最多等 20 秒确认 active 稳定，失败则回滚配置并恢复旧服务。接口为 `GET /dsh-remote-access/sessions`、`POST /sessions/trust {id,trusted}`、`POST /sessions/forget {id,kind}`、`POST /sessions/setup`，全部复用宿主登录鉴权。
+- **安全边界**：IP+UA 是审计指纹，不是密码学身份。同一 NAT/同一 UA 可能合并、攻击者换 IP/UA 会显示为新设备；因此 `trusted` 只用于区分告警，不是单独的设备准入令牌，当前没有逐设备强制下线。真正强制所有已登录浏览器下线要靠换密轮换；轮换后本机可信名单保留用于未来告警辨识，属于本地审计偏好而不是有效登录凭据。401 高频标记是检测，不是限速器或封禁系统。
 
 ### 三系统模拟真机（iOS / Android / HarmonyOS）
 
@@ -167,10 +169,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.10.0/dsh-remote-access-0.10.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.11.0/dsh-remote-access-0.11.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-access 0.10.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-access 0.11.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -205,13 +207,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.10.0/dsh-remote-access-0.10.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.11.0/dsh-remote-access-0.11.0.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.10.0/dsh-remote-access-0.10.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.11.0/dsh-remote-access-0.11.0.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -221,7 +223,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.10.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.11.0
 ```
 
 ### 源码目录

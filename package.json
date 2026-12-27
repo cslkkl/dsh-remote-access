@@ -1,7 +1,7 @@
 {
   "name": "dsh-remote-access",
-  "version": "0.10.0",
-  "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，自动检测配置，自带 iOS/Android/HarmonyOS 三台可交互模拟真机、已登录设备审计与新设备警告、随 DSH 启动开关与意外退出自动重启守护；用自有云服务器、反向 SSH 与 Caddy 把本机 DSH 带到手机浏览器。",
+  "version": "0.11.0",
+  "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，自动检测配置，自带 iOS/Android/HarmonyOS 三台可交互模拟真机、已登录设备与失败登录审计、可信/忘记/保留期、Caddy 安全重载、随 DSH 启动开关与意外退出自动重启守护。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -58,6 +58,7 @@
     "check:syntax": "node scripts/check-syntax.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:pack": "npm pack --dry-run",
+    "test": "node --test tests/*.test.mjs",
     "lint": "prettier --check \"**/*.{js,mjs,json,md,yml}\"",
     "format": "prettier --write \"**/*.{js,mjs,json,md,yml}\"",
     "smoke": "node scripts/smoke.mjs"

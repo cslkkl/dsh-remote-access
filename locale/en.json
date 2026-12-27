@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH Remote Access",
-    "description": "One remote-access panel for DSH Web and Desktop: automatic configuration checks, three interactive device samples for iOS, Android and HarmonyOS, signed-in device audit with new-device alerts, tunnel autostart and an unexpected-exit relaunch watchdog. Bring local DSH to a phone through your own server with a reverse SSH tunnel, Caddy and a password gateway."
+    "description": "One remote-access panel for DSH Web and Desktop: automatic configuration checks, three interactive device samples for iOS, Android and HarmonyOS, signed-in device and failed-attempt audit with trust/forget/retention, tunnel autostart and an unexpected-exit relaunch watchdog. Bring local DSH to a phone through your own server with a reverse SSH tunnel, Caddy and a password gateway."
   }
 }

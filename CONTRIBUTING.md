@@ -16,12 +16,13 @@
 npm ci --ignore-scripts
 npm run check        # node --check + Prettier 只读检查
 npm run smoke        # 离线冒烟：注册、配置、cookie、Caddy、包清单、SSH 错误处理等
+npm test             # node:test 单元回归：审计日志/失败尝试/保留期/Caddy 脚本
 npm run check:docs   # 相对链接与文档双件自检
 npm run check:pack   # 预览实际发布 tarball 的文件清单
 npm run format       # Prettier 自动格式化
 ```
 
-完整 Markdown 锚点、引用与换行检查使用维护者本机的 `maintenance-flow` 脚本；CI 运行语法、冒烟、文档自检与格式门禁。
+完整 Markdown 锚点、引用与换行检查使用维护者本机的 `maintenance-flow` 脚本；CI 运行语法、冒烟、`npm test`、文档自检与格式门禁。`dist/` 被忽略，不进入文档计数。
 
 ## 代码约束
 

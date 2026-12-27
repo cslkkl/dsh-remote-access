@@ -117,11 +117,11 @@ Caddy（服务器 :80 或 :443）
 
 ### 已登录设备审计（`lib/audit.js`、`/sessions`）
 
-- **观测点在 Caddy 门禁之后**：站点片段添加 JSON access log，写到 `/var/log/caddy/dsh-remote-access-access.log`，2mb 轮转保留3份/168h；部署脚本确保 `/var/log/caddy` 属主 caddy、权限750。Caddy 只记录通过 `basic_auth` 或有效 `dshgate` 后进入下游的请求；401 拒绝被 `parseCaddyAccessLog` 忽略。日志不读取 Cookie/Authorization 值。
+- **观测点在 Caddy 门禁之后**：站点片段添加 JSON access log，写到 `/var/log/caddy/dsh-remote-access-access.log`，2mb 轮转保留3份/168h；部署脚本确保 `/var/log/caddy` 属主 caddy、权限750，并预创建日志文件为 caddy:caddy/600；`caddy validate` 以 root 运行前后都再次纠正文件属主，重载后轮询确认 active 稳定，失败自动回滚旧配置并恢复服务。Caddy 只记录通过 `basic_auth` 或有效 `dshgate` 后进入下游的请求；401 拒绝被 `parseCaddyAccessLog` 忽略。日志不读取 Cookie/Authorization 值。
 - **解析与身份**：Host `listSessions` 通过已有 SSH 只读 tail 4000 行，提取 remote_ip/User-Agent/ts/status/method/uri，按 `SHA-256(ip+"\\n"+UA).slice(0,16)` 聚合；UA 零依赖识别 Chrome/Edge/Safari/Firefox/微信/华为等与 iOS/Android/HarmonyOS/Windows/macOS/Linux。首次发现、最近活动、请求计数、最后路径、在线≤90s。未知 UA 保守显示未知。
-- **本地名单**：`$DSH_HOME/dsh-remote-access/devices.json` 原子写入，合并日志观察值时保留最早 firstSeen、累加请求、保留人工 trusted/trustedAt。`GET /sessions` 返回摘要；`POST /sessions/trust` 只接受16位hex id与布尔，仅改本机 trusted；`POST /sessions/setup` 复用原 gateSecret/passwordHash 重新签 DSH cookie 并部署新片段，平滑重载。
-- **前端告警**：配置完成后每20s及手动刷新 `/sessions`；`unknownCount>0` 渲染红色 alert 与「更换密码并下线全部设备」入口（打开现有 rotate 表单）。打开期间检测到新的未确认设备 ID 时弹 warn Notice。
-- **不是认证替换**：原 Caddy basic_auth + 静态 dshgate cookie 与预签名 DSH cookie 方案保持不变，审计是旁路只读观测。IP+UA 可碰撞/变化，trusted 仅用于告警分类，不控制放行；单设备强制下线不在本轮模型内，整体撤销继续靠 rotate 轮换 gateSecret/密码/DSH cookie。
+- **本地名单**：`$DSH_HOME/dsh-remote-access/devices.json` 原子写入，合并日志观察值时保留最早 firstSeen、累加请求、保留人工 trusted/trustedAt。`GET /sessions` 返回摘要；`POST /sessions/trust` 只接受16位hex id与布尔，仅改本机 trusted；`POST /sessions/setup` 复用原 gateSecret/passwordHash 重新签 DSH cookie 并部署新片段，平滑重载。`POST /sessions/forget {id,kind}` 只删本机设备或失败记录，不登出设备。`devices.json` version2 另存 `failures`，由 `parseCaddyAuthFailures` 单独聚合401：attempts≥5 标 suspicious；`pruneAuditStore` 在合并时清理设备90天/200台上限、失败7天/100个上限。无新日志时不重复写盘。
+- **前端告警**：配置完成后每20s及手动刷新 `/sessions`；`unknownCount>0` 渲染红色 alert 与「更换密码并下线全部设备」入口（打开现有 rotate 表单）。打开期间检测到新的未确认设备 ID 时弹 warn Notice。`failedAttempts>0` 显示失败计数；`suspiciousFailures>0` 另渲染橙色高频失败警告；设备与失败记录都有「忘记记录」，界面注明在线设备会重新出现。
+- **不是认证替换**：原 Caddy basic_auth + 静态 dshgate cookie 与预签名 DSH cookie 方案保持不变，审计是旁路只读观测。IP+UA 可碰撞/变化，trusted 仅用于告警分类，不控制放行；当前模型没有单设备强制下线，整体撤销继续靠 rotate 轮换 gateSecret/密码/DSH cookie。401 统计仅是检测，不含自动限速/封禁；独立设备会话令牌与真正踢单台仍属后续架构改造。
 
 ## 为什么是这些技术选择
 

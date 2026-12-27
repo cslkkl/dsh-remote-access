@@ -24,7 +24,7 @@ function problem(message) {
 /** 递归收集 Markdown 文件。 */
 function collectMarkdown(dir, out = []) {
   for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === '.git') continue
+    if (entry === 'node_modules' || entry === '.git' || entry === 'dist') continue
     const full = join(dir, entry)
     if (statSync(full).isDirectory()) collectMarkdown(full, out)
     else if (entry.endsWith('.md')) out.push(full)

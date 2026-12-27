@@ -239,6 +239,11 @@ check('部署脚本以 base64 传片段与主配置，并带校验回滚', () =>
   assert.deepEqual([...new Set(carriers.slice(1))], [Buffer.from(mainfile, 'utf8').toString('base64')])
   assert.ok(provision.includes('rollback_config'))
   assert.ok(provision.includes('dsh-remote-access-validate.log'))
+  assert.ok(provision.includes('touch "$LOG"'))
+  assert.ok(provision.includes('chown caddy:caddy "$LOG"'))
+  assert.ok(provision.includes('chmod 600 "$LOG"'))
+  assert.ok(provision.includes('Caddy 重载后未稳定运行'))
+  assert.ok(provision.includes('systemctl reset-failed caddy'))
 })
 
 check('自动生成的密码足够长且只用易辨认字符', () => {
@@ -467,6 +472,10 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
         ok: true,
         audit: { ready: true, total: 1, unknownCount: trusted ? 0 : 1, devices: [{ id, trusted }] },
       }),
+      forgetAuditRecord: async (id, kind) => ({
+        ok: true,
+        audit: { ready: true, total: 0, devices: [], failures: [], forgotten: { id, kind } },
+      }),
       deployAudit: async () => ({ ok: true, auditDeployedAt: '2026-12-27T00:00:00.000Z' }),
     },
   )
@@ -541,6 +550,15 @@ await checkAsync('面板 API 自动把入口并入 connection.trustedHosts，状
   const deployAudit = await call('POST', '/dsh-remote-access/sessions/setup', '{}')
   assert.equal(deployAudit.status, 200)
   assert.equal(deployAudit.body.ok, true)
+  const forget = await call(
+    'POST',
+    '/dsh-remote-access/sessions/forget',
+    '{"id":"0123456789abcdef","kind":"failure"}',
+  )
+  assert.equal(forget.status, 200)
+  assert.equal(forget.body.audit.total, 0)
+  const forgetBad = await call('POST', '/dsh-remote-access/sessions/forget', '{"id":"bad","kind":"device"}')
+  assert.equal(forgetBad.status, 400)
 })
 
 check('Caddy 访问日志聚合登录设备、忽略 401 并保留人工可信标记', () => {
@@ -583,6 +601,31 @@ check('Caddy 访问日志聚合登录设备、忽略 401 并保留人工可信�
   assert.equal(summary.total, 2)
   assert.equal(summary.unknownCount, 1)
   assert.equal(summary.onlineCount, 2)
+  const failuresText = Array.from({ length: 6 }, (_, index) =>
+    entry(now / 1000 - 120 + index, 401, '203.0.113.9', 'Bad-Bot', '/'),
+  ).join('\n')
+  const failureObs = audit.parseCaddyAuthFailures(failuresText, now)
+  assert.equal(failureObs.length, 1)
+  assert.equal(failureObs[0].attempts, 6)
+  const failures = audit.mergeFailureObservations({}, failureObs)
+  const withFailures = audit.summarizeDevices({ devices: again.devices, failures }, now + 1000)
+  assert.equal(withFailures.failedAttempts, 6)
+  assert.equal(withFailures.suspiciousFailures, 1)
+  assert.equal(withFailures.failures[0].suspicious, true)
+  const stale = audit.pruneAuditStore(
+    {
+      devices: { old: { lastSeen: new Date(now - 91 * 86400000).toISOString() }, ...again.devices },
+      failures: {
+        old: { lastSeen: new Date(now - 8 * 86400000).toISOString(), attempts: 3 },
+        ...failures,
+      },
+    },
+    now + 1000,
+  )
+  assert.equal(stale.devices.old, undefined)
+  assert.equal(stale.failures.old, undefined)
+  assert.equal(Object.keys(stale.devices).length, 2)
+  assert.equal(Object.keys(stale.failures).length, 1)
 })
 
 await checkAsync('缺少 ssh 客户端时子进程错误被接管，不拖垮宿主', async () => {
