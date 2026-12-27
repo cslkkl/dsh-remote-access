@@ -340,6 +340,41 @@ check('Client bundle 可在 DSH 模块加载器协议下注册主面板与侧栏
   for (const cleanup of cleanups) cleanup()
 })
 
+check('真实 DSH 镜像 iframe 内不再注册远程访问面板，避免嵌套递归', () => {
+  let definition
+  const sandbox = {
+    window: {
+      top: {},
+      self: {},
+      __ModuleLoader__: {
+        load(value) {
+          definition = value
+        },
+      },
+    },
+    console,
+  }
+  vm.runInNewContext(readFileSync(join(root, 'lib/client/index.js'), 'utf8'), sandbox, {
+    filename: 'client/index.js',
+  })
+  const ReactStub = {
+    createElement: () => null,
+    useState: (value) => [value, () => {}],
+    useEffect: () => {},
+    useRef: (value) => ({ current: value }),
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+  }
+  const plugin = definition.factory(() => ReactStub)
+  let registrations = 0
+  plugin.apply({
+    effect: () => registrations++,
+    locale: { register: () => (registrations++, () => {}) },
+    slots: { inject: () => registrations++, register: () => registrations++ },
+  })
+  assert.equal(registrations, 0)
+})
+
 check('连接态手机预览嵌入同源真实 DSH iframe，已移除仿造首页与假聊天', () => {
   const client = readFileSync(join(root, 'lib/client/index.js'), 'utf8')
   assert.ok(client.includes("className: 'dra-pv-live-frame'"))

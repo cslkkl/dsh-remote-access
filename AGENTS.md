@@ -19,12 +19,13 @@ npm run format       # Prettier 写回
 
 提交前保留 hooks：`.pre-commit-config.yaml` 自动 Prettier、语法、冒烟与文档自检；CI 只读运行 syntax/smoke/test/docs/lint。完整链接/锚点/换行用 maintenance-flow 脚本并排除 `dist`。
 
-## 当前交付与验证快照（v0.13.0 真机外观+真实 DSH 镜像已发 GitHub，npm 待登录发布）
+## 当前交付与验证快照（v0.13.1 镜像递归修复候选，npm 待登录发布）
 
 - 包身份：npm 包名、Host export `name`、Cordis insert id/name、Client loader id 均为 `dsh-remote-station`；仓库 URL、`$DSH_HOME/dsh-remote-access` 状态/审计、`/dsh-remote-access/*` API、`remote_access_*` 工具、Client 内部 NS/KEY 与 Caddy 片段/日志路径保留旧名，保证真实部署与 UI 状态兼容。旧 npm 名是另一项目。
 - 能力：Web/Desktop 原生面板、自动检测、三系统真机外观与连接态真实本机 DSH iframe 镜像、开通/停隧道/换密、启动开关、Web/Desktop 守护重启、设备与失败登录审计、可信/忘记/保留期。
-- 门禁：`npm run check` 13/13、Prettier 全绿；`npm run smoke` 23 条（含连接态 iframe/移除假首页静态回归）；`npm test` 9 条；`check-docs` 20 个受管 Markdown；链接 20 文件/43 links/0 warning；换行无不一致；naming 7 declarations。
-- 发布状态：`v0.13.0` GitHub Release 已上线，资产 `dsh-remote-station-0.13.0.tgz` 27 文件、983885 bytes、SHA-256 `12F19B20B46D58EAABFB7794AE7947E89410B755F5A3555581011B03008953F3`，远端下载复核一致；CI 52129698210 成功。`npm publish --dry-run --registry=https://registry.npmjs.org/` 成功列出 27 文件并提示登录；官方 `npm whoami` 仍 ENEEDAUTH，尚未真正发布（v0.12.0 与 v0.13.0 均未发 npm）。
+- 门禁：`npm run check` 13/13、Prettier 全绿；`npm run smoke` 24 条（新增镜像 iframe 内零注册防递归）；`npm test` 9 条；`check-docs` 20 个受管 Markdown；链接 20 文件/43 links/0 warning；换行无不一致；naming 7 declarations。
+- 发布状态：`v0.13.1` 候选 `dist/dsh-remote-station-0.13.1.tgz` 27 文件、983675 bytes、SHA-256 `EF6A44E9AB0C10A2F516B9CA3D8866F00FB370B72EF35C34042D57EECF502507`；v0.13.0 已发 GitHub Release。npm 仍待登录。
+- `dsh-plugin-debugging` 实测发现并修复：v0.13.0 镜像 iframe 内仍注册侧栏「远程访问」，点击后在镜像内再生成嵌套镜像，可重复递归。v0.13.1 `apply()` 在 `window.top !== window.self` 时直接返回，不注册 locale/slot；隔离打包实机回归：iframe=DeepSeek Harness、440×875、真实欢迎/输入区，`nestedRemoteButtons=0`、`nestedFrames=0`、真实键入/Backspace 生效、连接详情 href 正常。最终网络环境出现 `ERR_NETWORK_CHANGED` 控制台噪声，非插件异常；功能断言全部通过。
 - 真实镜像回归（v0.13 候选，隔离 DSH Web + Chromium）：手机 iframe 同源 `src="/"`、title=`DeepSeek Harness`、实际视口 `440×875`，内容为 DSH 自己渲染的“探索未至之境”/真实输入框而非假首页；在 iframe 内点击真实可编辑区并键入，DSH 文本区收到按键（测试字符随后 Backspace 清除）；地址栏打开连接详情 href 正确，console/page errors=0；旧审计 UI 回归、未开通登录输入同步仍过。README 新 `assets/live-mirror.png` 为该隔离真实实例截图（203.0.113.10 合成 URL）。
 - 真实本机 profile 迁移：备份后通过 CLI 添加 `dsh-remote-station` local link、移除旧依赖；profile `dependencies/bundles` 仅新名，`cordis.patch.yml` 原远程配置行 id/name 改为新名且保留敏感配置，`dsh --profile web --dump-config` exit0；原 `$DSH_HOME/dsh-remote-access` 状态/审计文件完整保留。正在运行的旧内存进程未重启，重启后加载新名。
 - 真实 VPS 审计闭环：通过真实 DSH Host `POST /sessions/setup` 部署到用户 VPS；手动修正 caddy 日志属主并恢复 active 后，真实公网入口携带 gate cookie 的自测请求返回 HTTP 200；`GET /sessions` 真实读到 1 条已认证设备记录（ready=true、total=1、unknown=1、logLines=1）。用户 DSH 进程在重启后为 v0.10 代码；v0.11 新失败解析/忘记界面在隔离 DSH 与合成数据验证，需用户再重启才在真实面板显示。

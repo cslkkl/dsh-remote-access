@@ -53,17 +53,17 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.0/dsh-remote-station-0.13.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
 ```
 
-也可安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.13.0`。npm 包名为 **`dsh-remote-station`**；发布到 npm 后可执行 `dsh plugin --profile web add dsh-remote-station`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+也可安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.13.1`。npm 包名为 **`dsh-remote-station`**；发布到 npm 后可执行 `dsh plugin --profile web add dsh-remote-station`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
 先启动一次应用初始化 `desktop` profile，完全退出；用应用内插件管理安装，或调用 Desktop 自带 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.0/dsh-remote-station-0.13.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。
@@ -79,7 +79,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 点 **开通手机访问**，成功后用手机打开面板显示的入口和一次性密码。已有旧配置升级后，在「已登录设备审计」点 **部署登录检测** 启用日志。对话里的 `remote_access_*` 工具仍可供 agent 自动化与排障。
 
-> **包名**：从 0.13.0 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
+> **包名**：从 0.13.1 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
 
 ## 安全边界
 
