@@ -68,10 +68,10 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
+dsh plugin --profile web add dsh-remote-station@0.14.8
 ```
 
-GitHub [v0.14.8](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.8) 已上线；官方 npm `latest` 当前仍为 `0.14.5`，v0.14.8 待完成写操作二次授权后发布，届时可固定 `dsh plugin --profile web add dsh-remote-station@0.14.8`。也可用 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.8`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+官方 npm `latest` 与 GitHub [v0.14.8](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.8) 均已上线；npm 包带 GitHub Actions OIDC 发布的 provenance。不固定版本可省略 `@0.14.8`；也可用 [Release tarball](https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz) 或 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.8`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
