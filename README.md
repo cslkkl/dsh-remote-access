@@ -38,7 +38,7 @@
 - **Web 与 Desktop 同一面板** — 原生 DSH React 界面，继承主题与侧栏；在 Web `0.3.0-rc.4` 和官方 Desktop `0.4.0-rc.1` 实测。Desktop 随机回环端口自动跟随。
 - **配置自己查，异常才出声** — 找 OpenSSH、密钥指纹并回填路径；只读预检 VPS、root、Caddy 与隧道。正常时界面只有一行就绪，不铺技术面板。
 - **不是假手机** — 三种 2026 旗舰外观，连接后屏幕内加载**本机真实 DSH iframe**；欢迎页、会话、输入框与弹窗都是真的，鼠标可输入可点击。
-- **一次开通，日常只管用** — 自动生成强密码、bcrypt、Caddy 片段校验与回滚、反向 SSH、宿主信任。可检测、断开、换密；可随 DSH 启动自动连接，也可在意外退出后自动拉起 DSH。
+- **一次开通，日常只管用** — 自动生成强密码、bcrypt、Caddy 片段校验与回滚、反向 SSH、宿主信任。可检测、断开、换密；面板顶部可一键开关「随 DSH 启动自动连接」（默认开启），也可在意外退出后自动拉起 DSH。
 - **克制的安全审计** — 每台设备一行摘要，新设备只提示一次；可信/忘记与保留期齐全。401 公网扫描默认折叠为中性「已被密码拦截」，需要时展开，不拿无关噪声吓人。
 - **为手机首屏做的细节** — SSH 隧道先压缩原始页面与 JS，Caddy 出口优先 zstd、保留 gzip；零请求的小肥鱼加载页陪到大包下载完、真实控件稳定渲染才退场。
 - **自托管，零运行时依赖** — 纯 Node ESM 与原生 React bundle，无第三方运行包、无编译步骤、无公共中转。完整边界见[使用指南](docs/GUIDE.md)。
@@ -68,17 +68,17 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add dsh-remote-station@0.14.8
+dsh plugin --profile web add dsh-remote-station@0.14.9
 ```
 
-官方 npm `latest` 与 GitHub [v0.14.8](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.8) 均已上线；npm 包带 GitHub Actions OIDC 发布的 provenance。不固定版本可省略 `@0.14.8`；也可用 [Release tarball](https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz) 或 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.8`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+官方 npm `latest` 与 GitHub [v0.14.9](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.9) 均已上线；npm 包带 GitHub Actions OIDC 发布的 provenance。不固定版本可省略 `@0.14.9`；也可用 [Release tarball](https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.9/dsh-remote-station-0.14.9.tgz) 或 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.9`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
 先启动一次应用初始化 `desktop` profile 并完全退出；用应用内插件管理安装，或调用 Desktop 随附 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.9/dsh-remote-station-0.14.9.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。

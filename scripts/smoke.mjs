@@ -409,6 +409,29 @@ check('连接详情可选键盘关闭并还原焦点，HTTP 明文风险在已�
   assert.ok(client.includes("'current.httpWarning'"))
 })
 
+check('随 DSH 启动自动连接开关固定在面板顶部，默认开启且折叠区不重复', () => {
+  const client = readFileSync(join(root, 'lib/client/index.js'), 'utf8')
+  const headerStart = client.indexOf("{ className: 'dra-head-side' }")
+  assert.ok(headerStart > 0)
+  const header = client.slice(headerStart, client.indexOf('h(StatusPill,', headerStart))
+  assert.ok(header.includes("role: 'switch'"))
+  assert.ok(header.includes("'aria-checked': state?.autoStart !== false"))
+  assert.ok(header.includes("h(Icon, { name: 'play', size: 12 })"))
+  assert.ok(header.includes("cx('dra-startup-toggle', state?.autoStart !== false && 'is-on')"))
+  assert.ok(header.includes('onClick: () => onAutoStart(state?.autoStart === false)'))
+  assert.ok(header.includes("t('autostart.label')"))
+  assert.ok(client.includes('.dra-startup-toggle{display:inline-flex'))
+  const cardStart = client.indexOf('function CurrentCard(')
+  const cardEnd = client.indexOf('function RemoteAccessApp(')
+  assert.ok(cardStart > 0 && cardEnd > cardStart)
+  const currentCard = client.slice(cardStart, cardEnd)
+  assert.equal((currentCard.match(/role: 'switch'/g) || []).length, 1)
+  assert.ok(currentCard.includes("t('autorestart.label')"))
+  assert.ok(currentCard.includes('hidden: !showRuntime'))
+  assert.ok(!currentCard.includes("t('autostart.label')"))
+  assert.ok(!currentCard.includes('onAutoStart'))
+})
+
 check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () => {
   assert.equal(
     panelApi.targetAuthority({ scheme: 'http', publicPort: 80, vpsHost: '203.0.113.10' }),
