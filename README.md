@@ -27,7 +27,7 @@
 
 ![DSH 远程访问面板与三系统模拟真机](assets/panel.png)
 
-手机首次打开、还在穿过隧道加载应用时，先显示自包含的「小肥鱼」品牌加载页（生图 MCP 纯文字从零生成的原创圆滚滚蓝色小鲸鱼，不输入任何外部图片；内嵌 WebP 零额外请求，应用就绪自动淡出）：
+手机首次打开、还在穿过隧道加载应用时，先显示自包含的「小肥鱼」品牌加载页（沿用上一版蓝发鲸鱼少女重绘，由生图 MCP 微调成一手抱白饭、一手开心挥手的姿势；内嵌 WebP 零额外请求，应用就绪自动淡出）：
 
 <img src="assets/boot-screen.png" alt="DSH 手机端小肥鱼品牌加载页" width="290">
 
@@ -56,17 +56,17 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.2/dsh-remote-station-0.14.2.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.3/dsh-remote-station-0.14.3.tgz
 ```
 
-也可安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.2`。npm 包名为 **`dsh-remote-station`**；发布到 npm 后可执行 `dsh plugin --profile web add dsh-remote-station`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+也可安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.3`。npm 包名为 **`dsh-remote-station`**；发布到 npm 后可执行 `dsh plugin --profile web add dsh-remote-station`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
 先启动一次应用初始化 `desktop` profile，完全退出；用应用内插件管理安装，或调用 Desktop 自带 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.2/dsh-remote-station-0.14.2.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.3/dsh-remote-station-0.14.3.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。
@@ -82,7 +82,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 点 **开通手机访问**，成功后用手机打开面板显示的入口和一次性密码。已有旧配置升级后，在「已登录设备审计」点 **部署登录检测** 启用日志。对话里的 `remote_access_*` 工具仍可供 agent 自动化与排障。
 
-> **包名**：从 0.14.2 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
+> **包名**：从 0.14.3 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
 
 ## 安全边界
 
@@ -97,7 +97,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 - 改代码或补文档：先看[贡献指南](CONTRIBUTING.md)与[模块手册](lib/README.md)；维护索引见 [AGENTS.md](AGENTS.md)。
 - 发现安全问题：按[安全策略](SECURITY.md)私下报告，别在公开 issue 贴真实密钥、哈希、cookie 或服务器地址。
-- 加载页「小肥鱼」插画由生图 MCP 纯文字从零生成；[美术来源与许可](assets/ATTRIBUTION.md)记录生成方式。
+- 加载页「小肥鱼」插画沿用上一版 AI 重绘并微调动作；[美术来源与许可](assets/ATTRIBUTION.md)记录参考来源、作者署名、生成过程与 CC BY-NC-SA 4.0 条款。
 
 <div align="center">
 
