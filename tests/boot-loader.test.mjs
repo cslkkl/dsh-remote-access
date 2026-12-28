@@ -33,6 +33,14 @@ test('小肥鱼加载页带生图吉祥物、品牌元素、暗色与减弱动�
   assert.ok(BOOT_LOADER_HTML.includes('dshsb-track'))
   assert.ok(BOOT_LOADER_STYLE.includes('prefers-color-scheme:dark'))
   assert.ok(BOOT_LOADER_STYLE.includes('prefers-reduced-motion:reduce'))
+  // 减弱动效只停装饰动效；加载条扫光是功能性反馈，必须继续动（放缓为 linear 2.4s）
+  const reduced = BOOT_LOADER_STYLE.slice(BOOT_LOADER_STYLE.indexOf('prefers-reduced-motion:reduce'))
+  assert.ok(!reduced.includes('.dshsb-track i{animation:none'))
+  assert.ok(
+    reduced.includes(
+      '#dsh-station-boot .dshsb-track i{animation-duration:2.4s;animation-timing-function:linear}',
+    ),
+  )
   assert.ok(BOOT_LOADER_STYLE.includes('env(safe-area-inset-bottom)'))
   assert.ok(BOOT_LOADER_STYLE.includes('aspect-ratio:1'))
 })
