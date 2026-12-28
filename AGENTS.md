@@ -17,6 +17,7 @@ npm test             # node:test：审计归并/清理、Caddy、小肥鱼/启�
 npm run smoke        # apply、Client、Caddy、审计 API、SSH 错误与打包边界
 npm run check:docs   # 本地相对链接与 lib/notes 双件；忽略 node_modules/.git/dist
 npm run format       # Prettier 写回
+gh workflow run publish.yml -f tag=vX.Y.Z  # 配置 npm Trusted Publisher 后由 OIDC 发布已有 tag
 ```
 
 提交前 hooks 自动 Prettier、语法、smoke、docs；CI 只读跑 syntax → smoke → test → docs → lint，`npm ci --ignore-scripts`。完整链接/换行用 maintenance-flow 脚本并排除 `dist`。
@@ -44,7 +45,7 @@ npm run format       # Prettier 写回
 - [ ] Desktop `dsh-app://` iframe、Linux/macOS Desktop、第三方壳及其它 DSH 版本未测；最终版仅隔离 Web 回归。
 - [ ] 浏览器/Desktop/守护 E2E 仍是忽略目录里的手动脚本，CI 只有纯函数/静态回归；未接 Playwright。
 - [ ] `lib/client/index.js` 约3.8千行手写单体；拆源文件/构建步骤属长期重构，保持零运行依赖。
-- [ ] v0.14.8 npm 发布：GitHub v0.14.8 取代尚未发 npm 的0.14.6/0.14.7；运行 `npm publish .\dist\dsh-remote-station-0.14.8.tgz --registry=https://registry.npmjs.org/ --access public` 并完成浏览器写授权；成功后更新 README/GUIDE npm latest并验证 tarball。
+- [ ] v0.14.8 npm 发布：`.github/workflows/publish.yml` 已入库；维护者在 npm 包 Settings→Trusted Publisher 登记 GitHub `cslkkl` / `dsh-remote-access` / `publish.yml` 并允许 direct `npm publish` 后，运行 `gh workflow run publish.yml -f tag=v0.14.8`；成功后更新 README/GUIDE npm latest并验证 tarball/provenance。旧的交互式 `npm publish` 仍可应急，但需浏览器写授权。
 - [ ] npm 引导版本 `0.0.0-stage` 待观察是否自动回收；需要时由维护者决定是否 unpublish。
 - [ ] 维护规范债：本地有 Prettier+hooks，无 ESLint/typecheck；纯 JS 无编译，不把一次性全量规则塞进本次发布。
 

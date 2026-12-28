@@ -42,6 +42,7 @@ npm run format       # Prettier 自动格式化
 - 新功能通常要同时覆盖：实现、`scripts/smoke.mjs` 用例、用户文档，以及适用时的架构说明。面板改动附真实页面验证结果与未覆盖的浏览器/主题边界。
 - 发了新版本才改版本号；纯文档、测试或注释改动不单独发版。
 - 文档一行一句、短段落、优先列表；相对链接要能解析，文件统一 LF 换行。
-- 发布包以 `vX.Y.Z` 标签和 GitHub Release tarball 分发；同名 npm 包属于另一个项目，发布前先确认分发渠道。
+- 发布包用 `vX.Y.Z` 标签与 GitHub Release tarball，npm 分发名为 `dsh-remote-station`；旧名 `dsh-remote-access` 是另一个项目。
+- npm 发布走 [Publish npm](.github/workflows/publish.yml) 的 GitHub OIDC：维护者在 npm 包 Trusted Publisher 登记 `cslkkl/dsh-remote-access` / `publish.yml` 后，可手动 `gh workflow run publish.yml -f tag=vX.Y.Z`；已存在版本只校验不覆盖，不用长期 npm token。
 
 提交 PR 即表示你同意以仓库的 [MIT License](LICENSE) 授权你的贡献。
