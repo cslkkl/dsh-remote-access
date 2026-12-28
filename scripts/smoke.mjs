@@ -399,6 +399,16 @@ check('面板默认只呈现当前状态与主操作，检测/运行设置/技�
   assert.ok(client.includes('!state?.configured'))
 })
 
+check('连接详情可选键盘关闭并还原焦点，HTTP 明文风险在已连接主卡可见', () => {
+  const client = readFileSync(join(root, 'lib/client/index.js'), 'utf8')
+  assert.ok(client.includes("event.key === 'Escape'"))
+  assert.ok(client.includes('sheetTriggerRef.current?.focus()'))
+  assert.ok(client.includes("'aria-haspopup': mode === 'connected' ? 'dialog' : undefined"))
+  assert.ok(client.includes("'aria-modal': true"))
+  assert.ok(client.includes('dra-audit-review dra-http-warning'))
+  assert.ok(client.includes("'current.httpWarning'"))
+})
+
 check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () => {
   assert.equal(
     panelApi.targetAuthority({ scheme: 'http', publicPort: 80, vpsHost: '203.0.113.10' }),

@@ -68,17 +68,17 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
 ```
 
-GitHub [v0.14.7](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.7) 已上线；官方 npm `latest` 当前仍为 `0.14.5`，v0.14.7 待完成写操作二次授权后发布，届时可固定 `dsh plugin --profile web add dsh-remote-station@0.14.7`。也可用 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.7`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+GitHub [v0.14.8](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.8) 已上线；官方 npm `latest` 当前仍为 `0.14.5`，v0.14.8 待完成写操作二次授权后发布，届时可固定 `dsh plugin --profile web add dsh-remote-station@0.14.8`。也可用 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.8`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
 先启动一次应用初始化 `desktop` profile 并完全退出；用应用内插件管理安装，或调用 Desktop 随附 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。

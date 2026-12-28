@@ -40,7 +40,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **未开通只留一件事**：一行准备条件（Debian/Ubuntu、root 免密 SSH、放行 22/80）加一次填写表单。服务器地址、SSH 用户与端口、可选私钥路径、可选域名、手机登录用户名与密码；留空项用安全默认值。
 - **自动检测只在需要时出声**：本机环境正常时仅显示一行“已就绪，SSH 与密钥会自动填入”；缺 SSH、密钥路径错误、服务器不可达或权限不足才直接显示对应提示与重新检测，不再铺八张技术状态卡。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
-- **已开通先看当前状态**：面板优先显示「当前连接」与「已登录设备审计」。当前卡只保留手机入口（复制/打开）和检测连接、断开隧道、更换密码等主操作；运行开关、端口/信任指标、最近时间等收进按需展开的「自动运行与守护」「技术详情」。整块开通表单也默认收起，点「修改服务器配置」才展开。
+- **已开通先看当前状态**：面板优先显示「当前连接」与「已登录设备审计」。当前卡只保留手机入口（复制/打开）和检测连接、断开隧道、更换密码等主操作；运行开关、端口/信任指标、最近时间等收进按需展开的「自动运行与守护」「技术详情」。整块开通表单也默认收起，点「修改服务器配置」才展开。若当前是 HTTP 明文，入口下方会用一条浅黄色说明提醒长期公网使用补域名 HTTPS；HTTPS 已启用时不显示，避免重复。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
 - **设备与失败审计**：默认只看到设备数量/在线数、简洁设备行；待确认新设备只出现一条浅黄色提示，失败尝试折叠成中性一行“已被密码拦截”，来源和说明默认不展开。
 - **三系统真机外观与真实 DSH 镜像**：右侧三台 2026 旗舰外壳随表单与连接状态切换；未开通时可预览填参，连接后手机框内直接加载本机真实 DSH 页面，可用鼠标在真实输入框和按钮上操作，见下一节。
@@ -88,7 +88,7 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 
 面板的「已登录设备审计」卡片只看**经服务器手机入口成功认证**的浏览器；本机直连面板访问不计入远程名单。点击「检测登录设备」或保持面板打开（每 20 秒自动刷新）时，Host 通过 SSH 只读 `tail` Caddy 的 JSON 访问日志并聚合：
 
-- **设备身份**：`remote_ip + 浏览器/系统家族` 的 SHA-256 前 16 位作为本地 ID，完整 UA 只展示不作 ID。同一 IP 下 Safari 从正常版切桌面 UA、系统版本 token 改变时仍是同一条；不同浏览器、换 IP 才会新建。旧版按完整 UA 拆出的多条记录在 v0.14.7 首次读取时自动合并，累计请求相加、首次取最早、最近取最新、可信标记保留任一，写回 version 3。面板显示浏览器/系统、IP、在线（最近 90 秒有请求）/离线、首次发现、最近活动、累计成功请求与最后方法/路径。
+- **设备身份**：`remote_ip + 浏览器/系统家族` 的 SHA-256 前 16 位作为本地 ID，完整 UA 只展示不作 ID。同一 IP 下 Safari 从正常版切桌面 UA、系统版本 token 改变时仍是同一条；不同浏览器、换 IP 才会新建。旧版按完整 UA 拆出的多条记录在 v0.14.8 首次读取时自动合并，累计请求相加、首次取最早、最近取最新、可信标记保留任一，写回 version 3。面板显示浏览器/系统、IP、在线（最近 90 秒有请求）/离线、首次发现、最近活动、累计成功请求与最后方法/路径。
 - **累计请求是什么**：`/` HTML、主 JS/CSS、图标、动态插件大包、API 与 WebSocket 每个成功穿过门禁的请求都加一，因此打开一次可能增加几十到几百；它不是登录次数，也不按流量字节统计。默认已改称「累计请求」，有设备记录时脚注解释。
 - **哪些算登录**：Caddy `basic_auth` 拒绝记 401，插件将401单独归入失败尝试，只有越过门禁的下游请求（含 WebSocket 101）才成为已登录设备；失败尝试不记录提交的密码或地理位置。
 - **新设备只提示一次**：第一次出现在本机名单中的设备 `trusted=false`；顶部汇总只留设备总数与在线数，另用一条克制的浅黄色提示「N 台新设备待确认」，不重复显示数量、不用大红告警、不重复按钮。确认不是本人时，可点这里的「更换密码并下线全部设备」打开换密表单，旧密码、`dshgate` 会话值和新签发 DSH cookie 一并失效；也可在对应设备行标为可信，提示随即消失。
@@ -117,7 +117,7 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 - **登录页**：用户名、密码是真实输入框，与左侧主表单双向同步；`type=password` 原生以圆点显示。点手机上的登录按钮：未填服务器时自动滚动并聚焦左侧「服务器地址」；填了服务器时按钮变成「开通并登录」，直接提交真实开通表单。配置有修改时显示「更新并登录」并走同一开通流程。
 - **开通中**：显示“正在建立安全通道”的进度画面，无虚假可点控件。
 - **已连接的真实页面**：`configured && tunnelAlive && 表单未修改` 时，手机屏幕卸载登录模拟并挂载 iframe `/`，加载期间显示加载遮罩；加载完成后的内容完全是本机 DSH。用户可以在 iframe 里用鼠标聚焦真实输入框、打字、点真实按钮；那里没有本地假消息、假回复或虚构绿色胶囊。首次使用或未配模型时出现 DSH 自己的引导弹窗，也属于真实页面。
-- **连接详情**：连接状态下外层浏览器地址栏是可聚焦的真实按钮，点击打开底部抽屉；显示手机入口、登录用户、访问方式，「打开真实入口」在新标签打开实际远程链接并关闭抽屉。账号、提示、菜单等交互都由 iframe 内真实 DSH 处理。
+- **连接详情**：连接状态下外层浏览器地址栏是可聚焦的真实按钮（`aria-haspopup=dialog`、`aria-expanded`），点击打开底部抽屉并自动聚焦关闭按钮；显示手机入口、登录用户、访问方式，「打开真实入口」在新标签打开实际远程链接并关闭抽屉。按 `Escape` 或点关闭/遮罩可收起，焦点还原到地址栏按钮。账号、提示、菜单等交互都由 iframe 内真实 DSH 处理。
 - **离线页**：点「重新检测连接」会真实调用宿主 `remote_status` 探活并刷新面板状态。
 - **鼠标/键盘反馈**：未开通的登录控件仍是真实 HTML `input/button`，与左侧表单同步；地址栏、机型标签可聚焦。连接后的真实输入框/按钮由 DSH 自己提供，实际 Chromium 已验证在 440×875 iframe 中加载 DSH、进入真实可编辑区域并接收键入。390px 面板宽度下切成单列，表单不横向溢出。
 
@@ -170,10 +170,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-station 0.14.7`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.14.8`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -208,13 +208,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.8/dsh-remote-station-0.14.8.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -224,7 +224,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.7
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.8
 ```
 
 ### 源码目录
@@ -236,7 +236,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm 当前 latest 为 `0.14.5`；v0.14.7 的 GitHub Release 已上线，npm 写操作仍需维护者二次授权，发布后可用 `dsh-remote-station@0.14.7`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm 当前 latest 为 `0.14.5`；v0.14.8 的 GitHub Release 已上线，npm 写操作仍需维护者二次授权，发布后可用 `dsh-remote-station@0.14.8`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
