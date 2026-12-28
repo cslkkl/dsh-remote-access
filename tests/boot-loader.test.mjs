@@ -70,16 +70,13 @@ test('反向隧道启用 SSH 压缩，VPS 出口优先 zstd 并保留 gzip 回�
   assert.ok(!/encode gzip\b/u.test(caddy))
 })
 
-test('加载页小肥鱼是 8 帧挥手动画，与 assets 动图源文件逐字节一致', () => {
+test('加载页小肥鱼是静态 WebP，与 assets 源文件逐字节一致（v0.14.11 起回退动图）', () => {
   assert.ok(BOOT_MASCOT_DATA_URI.startsWith('data:image/webp;base64,'))
   const bytes = Buffer.from(BOOT_MASCOT_DATA_URI.slice('data:image/webp;base64,'.length), 'base64')
-  const asset = readFileSync(fileURLToPath(new URL('../assets/xiaofeiyu-anim.webp', import.meta.url)))
+  const asset = readFileSync(fileURLToPath(new URL('../assets/xiaofeiyu.webp', import.meta.url)))
   assert.deepEqual(bytes, asset)
-  assert.equal(bytes.subarray(12, 16).toString('ascii'), 'VP8X')
-  assert.ok(bytes.readUInt8(20) & 2, 'VP8X flags 必须带 animation bit')
-  assert.equal(bytes.readUIntLE(24, 3) + 1, 224, '画布宽 224（编码存值-1）')
-  assert.equal(bytes.readUIntLE(27, 3) + 1, 224, '画布高 224（编码存值-1）')
-  assert.ok(bytes.includes(Buffer.from('ANIM', 'ascii')))
-  assert.equal(bytes.includes(Buffer.from('ANMF', 'ascii')), true)
-  assert.equal((bytes.toString('latin1').match(/ANMF/gu) || []).length, 8, '8 帧 ANMF')
+  // 静态稿：VP8 有损帧，不得带 VP8X animation bit
+  const fourcc = bytes.subarray(12, 16).toString('ascii')
+  assert.ok(fourcc === 'VP8 ' || fourcc === 'VP8L', `unexpected webp chunk ${fourcc}`)
+  assert.equal(bytes.includes(Buffer.from('ANIM', 'ascii')), false)
 })
