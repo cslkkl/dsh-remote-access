@@ -1,108 +1,119 @@
 <div align="center">
 
 <a href="https://github.com/cslkkl/dsh-remote-access/releases/latest">
-  <img src="assets/hero.png" alt="dsh-remote-station：把本机 DSH 带到手机浏览器" width="920">
+  <img src="assets/hero.webp" alt="dsh-remote-station：把本机 DSH，安全带到手机。小肥鱼挥手欢迎" width="880">
 </a>
 
 <h1>dsh-remote-station</h1>
 
 <p>
   <a href="https://github.com/cslkkl/dsh-remote-access/actions/workflows/ci.yml"><img src="https://github.com/cslkkl/dsh-remote-access/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/cslkkl/dsh-remote-access/releases/latest"><img src="https://img.shields.io/github/v/release/cslkkl/dsh-remote-access.svg" alt="Latest release"></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/DSH-%5E0.3.0--rc.4%20%7C%7C%20%5E0.4.0--rc.1-0ea5e9.svg" alt="DSH ^0.3.0-rc.4 || ^0.4.0-rc.1"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf.svg" alt="MIT License"></a>
-  <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/runtime-0%20deps-34d399.svg" alt="Zero runtime dependencies"></a>
+  <a href="https://www.npmjs.com/package/dsh-remote-station"><img src="https://img.shields.io/npm/v/dsh-remote-station?label=npm&color=3b5bfd" alt="npm version"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/DSH-%5E0.3.0--rc.4%20%7C%7C%20%5E0.4.0--rc.1-2b7de9.svg" alt="DSH ^0.3.0-rc.4 || ^0.4.0-rc.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-26bfa6.svg" alt="MIT License"></a>
+  <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/runtime-0%20deps-22a6b3.svg" alt="Zero runtime dependencies"></a>
 </p>
 
-<p><b>DSH Web 与 Desktop 通用远程访问插件：用你自己的服务器，把电脑上的 DeepSeek Harness 带到手机浏览器。</b></p>
+<p><strong>用你自己的服务器，把电脑上的 DeepSeek Harness 安全带到手机浏览器。</strong></p>
 
 <p>
-  原生侧栏面板自动检测本机 SSH、密钥、服务器与隧道配置，一键完成 Caddy 密码门禁、反向 SSH 与宿主信任。<br>
-  自带三台真机外观样本与登录设备审计：连接后手机框内加载**本机真实 DSH 页面**，鼠标即手指；谁成功登录、谁在猜密码，都能在面板里看到。
+  填一次服务器信息，自动完成 Caddy 密码门禁、反向 SSH 与宿主信任。<br>
+  原生面板会检测环境、守护连接、展示真实的小肥鱼加载页，并告诉你哪些设备真的登录成功。
+</p>
+
+<p>
+  <a href="#快速开始"><strong>立即安装</strong></a> ·
+  <a href="#真实预览"><strong>真实预览</strong></a> ·
+  <a href="docs/GUIDE.md"><strong>使用指南</strong></a> ·
+  <a href="docs/AGENT-SETUP.md"><strong>交给 Agent 部署</strong></a> ·
+  <a href="https://www.npmjs.com/package/dsh-remote-station"><strong>npm</strong></a>
 </p>
 
 </div>
 
-> **数据边界**　链路只经过你的电脑、你的服务器和手机；SSH 私钥、DSH 签名密钥与登录哈希留在本机。状态响应不返回哈希、cookie 或私钥内容；项目不运营中转节点。
-
-![DSH 远程访问面板与三系统模拟真机](assets/panel.png)
-
-手机首次打开、还在穿过隧道加载应用时，先显示自包含的「小肥鱼」品牌加载页（只以最早网络原版鲸鱼少女为参考重新生成，不沿用旧挥手稿；生图 MCP 生成一手端白饭、一手张开五指挥手的姿势；内嵌 WebP 零额外请求，应用就绪自动淡出）：
-
-<img src="assets/boot-screen.png" alt="DSH 手机端小肥鱼品牌加载页" width="290">
-
-连接状态下，右侧手机屏幕不是假首页，而是实际本机 DSH 应用（截图来自隔离真实实例）：
-
-![手机框内加载本机真实 DSH 页面，保留 IP 的测试样例](assets/live-mirror.png)
+> **你的链路，你的数据。** 只经过你的电脑、你的服务器和你的手机；项目不运营中转节点。SSH 私钥、DSH 签名密钥与登录哈希留在本机，接口响应不回传密码哈希、cookie 或私钥内容。
 
 ## 核心能力
 
-- **DSH Web / Desktop 同一面板**：在真实 Web `0.3.0-rc.4` 与官方 Desktop `0.4.0-rc.1` 验证；Desktop 系统分配的随机回环端口自动跟随，无需手写端口。
-- **自动检测配置**：发现本机 OpenSSH、常用私钥与 SHA256 指纹并回填路径；输入 VPS 后只读预检 TCP、免密登录、root、系统、Caddy、隧道与宿主信任，失败给修复提示。
-- **三系统真机外观 + 本机 DSH 实景镜像**：iPhone 18 Pro Max / iOS 27、小米 18 Pro Max / Android 17·澎湃OS 4、华为 Mate 90 Pro Max / HarmonyOS 7.0；各有物理比例、中框、挖孔/灵动岛、状态栏与壁纸。**连接后手机屏幕通过同源 iframe 按该机 440/436/438px 逻辑宽度加载真实本机 DSH 页面**——实际欢迎页、会话侧栏、输入框与弹窗都由 DSH 自己渲染，可用鼠标真实输入/点击；点外层地址栏打开连接详情。只有未开通时的登录表单是用于预览填参的模拟界面。
-- **填一次即可开通与日常控制**：自动生成 16 位密码、bcrypt、自建 Caddy 片段与回滚校验、反向 SSH 隧道、自动宿主信任；可检测、断开、换密。持久开关控制「随 DSH 启动自动连接」和「意外退出自动重启守护」；Desktop 重启会恢复可见窗口。
-- **紧凑的设备与失败审计**：每台设备一行显示浏览器/系统、IP、在线/可信、最近活动与累计请求，可标可信或忘记；只有一条克制的「新设备待确认」提示，确认后消失。401 扫描/输错记录折叠为中性一行「错误尝试已被密码拦截」，默认不铺失败来源，展开才看前 8 个。同 IP 同 Safari 家族合并；需要时仍可一键换密下线全部设备。
-- **只用自己的服务器、零运行时依赖**：纯 Node ESM 与原生 React bundle；无第三方运行包、无编译步骤、无公共中转。审计与模拟真机的能力边界见[使用指南](docs/GUIDE.md)。
-- **手机首屏加载更快**：反向隧道开启 SSH 压缩，原始页面与 JS 在离开电脑前先压缩；Caddy 出口优先 zstd、保留 gzip。启动加载页内联在首屏 HTML 里，品牌画面不等任何插件资源。
+- **Web 与 Desktop 同一面板** — 原生 DSH React 界面，继承主题与侧栏；在 Web `0.3.0-rc.4` 和官方 Desktop `0.4.0-rc.1` 实测。Desktop 随机回环端口自动跟随。
+- **配置自己查，异常才出声** — 找 OpenSSH、密钥指纹并回填路径；只读预检 VPS、root、Caddy 与隧道。正常时界面只有一行就绪，不铺技术面板。
+- **不是假手机** — 三种 2026 旗舰外观，连接后屏幕内加载**本机真实 DSH iframe**；欢迎页、会话、输入框与弹窗都是真的，鼠标可输入可点击。
+- **一次开通，日常只管用** — 自动生成强密码、bcrypt、Caddy 片段校验与回滚、反向 SSH、宿主信任。可检测、断开、换密；可随 DSH 启动自动连接，也可在意外退出后自动拉起 DSH。
+- **克制的安全审计** — 每台设备一行摘要，新设备只提示一次；可信/忘记与保留期齐全。401 公网扫描默认折叠为中性「已被密码拦截」，需要时展开，不拿无关噪声吓人。
+- **为手机首屏做的细节** — SSH 隧道先压缩原始页面与 JS，Caddy 出口优先 zstd、保留 gzip；零请求的小肥鱼加载页陪到大包下载完、真实控件稳定渲染才退场。
+- **自托管，零运行时依赖** — 纯 Node ESM 与原生 React bundle，无第三方运行包、无编译步骤、无公共中转。完整边界见[使用指南](docs/GUIDE.md)。
 
-登录设备审计（合成展示数据，保留 IP）：
+## 真实预览
 
-![精简后的设备审计：单行设备摘要、新设备提示一次、失败尝试默认折叠](assets/audit-panel.png)
+桌面侧栏里的原生面板：左边填服务器，右边直接看本机 DSH。
+
+<img src="assets/panel.png" alt="DSH 远程访问面板：极简表单与三系统外观预览" width="900">
+
+<p align="center">
+  <img src="assets/boot-screen.png" alt="小肥鱼品牌加载页：挥手抱饭碗" width="230">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/live-mirror.png" alt="连接后手机框内加载真实本机 DSH 页面" width="230">
+</p>
+
+<p align="center"><sub>左：手机首次打开的「小肥鱼」加载页。右：连接后手机框内是本机真实 DSH，不是仿造聊天。两图来自隔离实例。</sub></p>
+
+登录设备审计把新设备、在线状态与正常被拦截的扫描噪声分开，默认只呈现需要你看的东西（保留 IP 合成数据）：
+
+<img src="assets/audit-panel.png" alt="紧凑的设备与失败登录审计面板" width="760">
 
 ## 快速开始
 
-**准备**：Debian/Ubuntu VPS，可 root 公钥免密 SSH，安全组放行 TCP `22` 与 `80`（HTTPS 再放行 `443`）。DSH Web 需 Node `^24.22.3 || >=26.13.1`；官方 Desktop 自带运行时。兼容范围 `^0.3.0-rc.4 || ^0.4.0-rc.1`。
+**准备**：一台 Debian / Ubuntu VPS，允许 `root` 公钥免密 SSH，安全组放行 TCP `22`、`80`（使用 HTTPS 再放行 `443`）。DSH Web 需 Node `^24.22.3 || >=26.13.1`；官方 Desktop 自带运行时。兼容 DSH `^0.3.0-rc.4 || ^0.4.0-rc.1`。
 
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.6/dsh-remote-station-0.14.6.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
 ```
 
-GitHub [v0.14.6](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.6) 已上线；官方 npm `latest` 当前仍为 `0.14.5`，v0.14.6 待完成写操作二次授权后发布，届时可用 `dsh plugin --profile web add dsh-remote-station@0.14.6`。也可用 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.6`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+GitHub [v0.14.7](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.7) 已上线；官方 npm `latest` 当前仍为 `0.14.5`，v0.14.7 待完成写操作二次授权后发布，届时可固定 `dsh plugin --profile web add dsh-remote-station@0.14.7`。也可用 Git 标签 `github:cslkkl/dsh-remote-access#v0.14.7`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
-先启动一次应用初始化 `desktop` profile，完全退出；用应用内插件管理安装，或调用 Desktop 自带 CLI（`<DESKTOP>` 换成安装目录）：
+先启动一次应用初始化 `desktop` profile 并完全退出；用应用内插件管理安装，或调用 Desktop 随附 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.6/dsh-remote-station-0.14.6.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.7/dsh-remote-station-0.14.7.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。
 
-### 面板里做什么
+### 面板里填什么
 
-| 字段              | 说明                                                               |
-| ----------------- | ------------------------------------------------------------------ |
-| 服务器地址 / SSH  | 默认 `root`、端口 `22`；需要 root 安装 Caddy                       |
-| SSH 私钥路径      | 检测到 `~/.ssh/id_ed25519` 等常用密钥时自动回填                    |
-| 访问域名          | 可选；填写自动走 HTTPS，留空用 `http://IP`                         |
-| 手机用户名 / 密码 | 用户名默认 `dsh`；密码留空生成 16 位随机密码，只在开通结果出现一次 |
+| 字段              | 说明                                                                       |
+| ----------------- | -------------------------------------------------------------------------- |
+| 服务器地址 / SSH  | VPS 公网 IP 或主机名；默认 `root`、端口 `22`，需要 root 安装 Caddy         |
+| SSH 私钥路径      | 找到 `~/.ssh/id_ed25519` 等常用密钥时自动回填                              |
+| 访问域名（可选）  | 填了自动走 HTTPS；留空用 `http://IP`，长期公网使用建议 HTTPS               |
+| 手机用户名 / 密码 | 用户名默认 `dsh`；密码留空自动生成 16 位随机密码，只在当次开通结果显示一次 |
 
-点 **开通手机访问**，成功后用手机打开面板显示的入口和一次性密码。已有旧配置升级后，在「已登录设备审计」点 **部署登录检测** 启用日志。对话里的 `remote_access_*` 工具仍可供 agent 自动化与排障。
+点 **开通手机访问**，用手机打开显示的入口和一次性密码。已有旧配置升级后，在审计卡点 **部署登录检测**；对话里的 `remote_access_*` 工具可供 Agent 自动化与排障。
 
-> **包名**：从 0.12.0 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
+> **包名说明**　0.12.0 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目。已有配置、API 路径、工具名与 Caddy 片段兼容保留。
 
 ## 安全边界
 
-- 密码等同远程操作权限；手机丢失或发现陌生设备，立即在面板更换更强的新密码，让旧密码、cookie 与全部已登录设备失效。
-- 审计中的 `可信设备` 仅是本机告警分类，不是独立身份令牌；当前没有逐设备强制下线。401 折叠记录只说明 Caddy 已拒绝错误凭据，不是自动限速/封禁；公网入口仍应优先配置域名 HTTPS。
-- 没有域名时是明文 HTTP，只适合可信网络首次验证；长期使用请配置域名 HTTPS。
-- 模拟真机是“高保真外观壳 + 真实 DSH 页面镜像”，不运行真实手机系统固件，也不是远程手机屏幕投屏；连接后交互的是本机同一 DSH 应用和真实会话，未开通的登录表单仅为模拟预览。守护进程不是 OS 服务。
+- **密码是主认证，HTTPS 是主通道。** 手机丢失或发现陌生已登录设备，立即换密；旧密码、cookie 与全部已登录设备一起失效。无域名时的 HTTP 是明文传输，只适合可信网络验证，公网长期使用请配域名 HTTPS。
+- **可信设备只是本地提醒分类。** 当前没有独立设备令牌或单设备踢下线；公网扫描的 401 已被 Caddy 拒绝，默认折叠显示，不自动限速/封禁。强且唯一的随机密码＋HTTPS 才是主防线。
+- **界面与能力的边界。** 三种手机是“高保真外观壳＋真实本机 DSH 页面镜像”，不运行真实手机固件，也不是远端手机屏幕投屏；未开通登录表单仅模拟预览。守护进程不是 OS 服务。
+- **素材许可。** 小肥鱼由网络原版参考图经生图 MCP 重新生成，挥手五指已核对；参考仓库声明 **CC BY-NC-SA 4.0**，详见 [美术来源与许可](assets/ATTRIBUTION.md)。代码 MIT 不覆盖该美术，商业发行前请评估授权或替换素材。
 
-完整部署、Desktop 安装、审计维护与排障见[使用指南](docs/GUIDE.md)；认证/模块契约见[架构说明](docs/ARCHITECTURE.md)。
+完整部署、排障与维护见[使用指南](docs/GUIDE.md)；模块契约与设计理由见[架构说明](docs/ARCHITECTURE.md)。
 
-## 参与和文档
+## 给不同角色
 
-- 改代码或补文档：先看[贡献指南](CONTRIBUTING.md)与[模块手册](lib/README.md)；维护索引见 [AGENTS.md](AGENTS.md)。
-- 让另一个 Agent 代部署：把 [Agent 部署手册](docs/AGENT-SETUP.md) 交给它，内含环境清单、自行探测与向用户索取信息、开通/验证/排障/交接格式。
-- 发现安全问题：按[安全策略](SECURITY.md)私下报告，别在公开 issue 贴真实密钥、哈希、cookie 或服务器地址。
-- 加载页「小肥鱼」插画仅由网络原版参考重新生成，挥手五指经放大核对；[美术来源与许可](assets/ATTRIBUTION.md)记录参考来源、作者署名、生成过程与 CC BY-NC-SA 4.0 条款。
+- **新用户** → [使用指南](docs/GUIDE.md)：从空白电脑开始、面板、审计、HTTPS 与排障。
+- **想自动化部署** → [Agent 部署手册](docs/AGENT-SETUP.md)：可直接交给客户侧 Agent，按清单自行探测、开通、验证、交付与处理失败。
+- **贡献者 / 维护者** → [贡献指南](CONTRIBUTING.md) · [模块手册](lib/README.md) · [维护索引](AGENTS.md) · [安全策略](SECURITY.md)。
 
 <div align="center">
 
-**[安装包](https://github.com/cslkkl/dsh-remote-access/releases/latest) · [使用指南](docs/GUIDE.md) · [问题反馈](https://github.com/cslkkl/dsh-remote-access/issues) · [贡献指南](CONTRIBUTING.md)**
+**[GitHub Release](https://github.com/cslkkl/dsh-remote-access/releases/latest) · [npm](https://www.npmjs.com/package/dsh-remote-station) · [使用指南](docs/GUIDE.md) · [问题反馈](https://github.com/cslkkl/dsh-remote-access/issues) · [贡献指南](CONTRIBUTING.md)**
 
 [MIT](LICENSE) © cslkkl
 
