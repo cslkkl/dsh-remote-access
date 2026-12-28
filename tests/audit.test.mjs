@@ -2,6 +2,7 @@ import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import {
   auditDeviceId,
+  canonicalizeAuditStore,
   describeClient,
   mergeDeviceObservations,
   mergeFailureObservations,
@@ -107,9 +108,93 @@ test('按保留期和数量上限自动清理', () => {
     },
     NOW,
   )
-  assert.equal(pruned.version, 2)
+  assert.equal(pruned.version, 3)
   assert.equal(pruned.devices.expired, undefined)
   assert.equal(pruned.failures.expired, undefined)
   assert.equal(Object.keys(pruned.devices).length, 1)
   assert.equal(Object.keys(pruned.failures).length, 1)
+})
+
+test('同一 IP 的 Safari 版本/桌面模式 UA 变化合并，仍区分不同浏览器', () => {
+  const ip = '203.0.113.132'
+  const ios27 =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2.1 Mobile/15E148 Safari/604.1'
+  const ios18DesktopMode =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1'
+  const chromeIos =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/152.0.0.0 Mobile/15E148 Safari/604.1'
+  assert.notEqual(ios27, ios18DesktopMode)
+  assert.equal(describeClient(ios27).label, describeClient(ios18DesktopMode).label)
+  const phoneId = auditDeviceId(ip, ios27)
+  assert.equal(phoneId, auditDeviceId(ip, ios18DesktopMode))
+  assert.notEqual(phoneId, auditDeviceId(ip, chromeIos))
+  const first = parseCaddyAccessLog(entry(NOW / 1000, 200, ip, ios27), NOW + 1000)
+  const second = parseCaddyAccessLog(entry(NOW / 1000 + 5, 200, ip, ios18DesktopMode), NOW + 6000)
+  const started = mergeDeviceObservations({}, first, NOW + 1000)
+  const merged = mergeDeviceObservations(started.devices, second, NOW + 6000)
+  assert.equal(Object.keys(merged.devices).length, 1)
+  assert.equal(merged.devices[phoneId].requests, 2)
+})
+
+test('旧版按完整 UA 拆出的多条设备自动归并，保留累计请求、最早时间和可信标记', () => {
+  const ip = '203.0.113.132'
+  const ios27 =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 Version/27.2.1 Mobile/15E148 Safari/604.1'
+  const ios18 =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 Version/27.2 Mobile/15E148 Safari/604.1'
+  const canonical = canonicalizeAuditStore({
+    version: 2,
+    devices: {
+      legacyA: {
+        id: 'legacyA',
+        ip,
+        userAgent: ios27,
+        firstSeen: new Date(NOW).toISOString(),
+        lastSeen: new Date(NOW + 1000).toISOString(),
+        requests: 1163,
+        trusted: false,
+      },
+      legacyB: {
+        id: 'legacyB',
+        ip,
+        userAgent: ios18,
+        firstSeen: new Date(NOW + 2000).toISOString(),
+        lastSeen: new Date(NOW + 3000).toISOString(),
+        requests: 119,
+        trusted: true,
+        trustedAt: new Date(NOW + 2500).toISOString(),
+      },
+    },
+    failures: {
+      fa: {
+        id: 'fa',
+        ip,
+        userAgent: ios27,
+        firstSeen: new Date(NOW).toISOString(),
+        lastSeen: new Date(NOW + 1000).toISOString(),
+        attempts: 3,
+        lastPath: '/',
+      },
+      fb: {
+        id: 'fb',
+        ip,
+        userAgent: ios18,
+        firstSeen: new Date(NOW + 2000).toISOString(),
+        lastSeen: new Date(NOW + 3000).toISOString(),
+        attempts: 2,
+        lastPath: '/login',
+      },
+    },
+    updatedAt: new Date(NOW).toISOString(),
+  })
+  assert.equal(canonical.changed, true)
+  assert.equal(canonical.store.version, 3)
+  const id = auditDeviceId(ip, ios27)
+  assert.equal(Object.keys(canonical.store.devices).length, 1)
+  assert.equal(canonical.store.devices[id].requests, 1282)
+  assert.equal(canonical.store.devices[id].trusted, true)
+  assert.equal(canonical.store.devices[id].firstSeen, new Date(NOW).toISOString())
+  assert.equal(canonical.store.devices[id].lastSeen, new Date(NOW + 3000).toISOString())
+  assert.equal(canonical.store.failures[id].attempts, 5)
+  assert.equal(canonical.store.failures[id].lastPath, '/login')
 })

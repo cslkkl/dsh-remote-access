@@ -88,15 +88,16 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 
 面板的「已登录设备审计」卡片只看**经服务器手机入口成功认证**的浏览器；本机直连面板访问不计入远程名单。点击「检测登录设备」或保持面板打开（每 20 秒自动刷新）时，Host 通过 SSH 只读 `tail` Caddy 的 JSON 访问日志并聚合：
 
-- **设备身份**：`remote_ip + User-Agent` 的 SHA-256 前 16 位作为本地 ID；显示保守解析的浏览器/系统、来源 IP、在线（最近 90 秒有请求）/离线、首次发现、最近活动、累计请求次数与最后请求方法/路径。第三方浏览器的 UA 识别未知时显示未知，不瞎猜机型。
+- **设备身份**：`remote_ip + 浏览器/系统家族` 的 SHA-256 前 16 位作为本地 ID，完整 UA 只展示不作 ID。同一 IP 下 Safari 从正常版切桌面 UA、系统版本 token 改变时仍是同一条；不同浏览器、换 IP 才会新建。旧版按完整 UA 拆出的多条记录在 v0.14.2 首次读取时自动合并，累计请求相加、首次取最早、最近取最新、可信标记保留任一，写回 version 3。面板显示浏览器/系统、IP、在线（最近 90 秒有请求）/离线、首次发现、最近活动、累计成功请求与最后方法/路径。
+- **累计请求是什么**：`/` HTML、主 JS/CSS、图标、动态插件大包、API 与 WebSocket 每个成功穿过门禁的请求都加一，因此打开一次可能增加几十到几百；它不是登录次数，也不按流量字节统计。默认已改称「累计请求」，有设备记录时脚注解释。
 - **哪些算登录**：Caddy `basic_auth` 拒绝记 401，插件忽略 401，只统计越过门禁的下游请求（含 WebSocket 101）。所以输入错密码的失败尝试不会冒充已登录设备；它也不等于完整入侵检测系统，不记录失败尝试次数或地理位置。
 - **新设备默认告警**：第一次出现在本机名单中的设备 `trusted=false`，汇总栏显示「N 台新设备待确认」，卡片用红色告警条提示；如果其中有你不认识的设备，直接点「更换密码并下线全部设备」打开换密表单，提交后旧密码、`dshgate` 会话值和新签发的 DSH cookie 一并失效。
 - **可信标记**：确认是自己的手机后可点「标为可信」，本地 `$DSH_HOME/dsh-remote-access/devices.json` 保存 `trusted/trustedAt` 与最早 `firstSeen`；后续日志合并保留该标记。面板打开期间若出现新的未确认设备 ID，会弹通知「发现新的未确认设备：浏览器 · IP」。取消可信会重新告警。
-- **失败登录观察（401）**：同一个 Caddy 日志里 `status=401` 的 basic_auth 失败按 IP+UA 单独聚合，只记尝试次数、首末时间与路径，不记录提交的密码；它们不混入已登录设备名单。单来源累计至少 5 次显示「高频失败」橙色警告和总计统计。这是异常可见性，**不含自动限速或封禁**；Caddy 仍持续拒绝错误凭据。
+- **失败登录观察（401）**：同一个 Caddy 日志里 `status=401` 的 basic_auth 失败按 IP+浏览器/系统家族单独聚合，只记尝试次数、首末时间与路径，不记录提交的密码；它们不混入已登录设备名单。单来源累计至少 5 次显示「高频失败」橙色警告和总计统计。这是异常可见性，**不含自动限速或封禁**；Caddy 仍持续拒绝错误凭据。
 - **忘记记录与自动清理**：每台设备与每个失败来源都可点「忘记记录」，只删本机名单，不登出设备、不修改服务器；在线设备下一次请求仍会重新出现。自动保留设备记录 90 天/最多 200 台、失败来源 7 天/最多 100 个，旧记录在合并日志时清理。接口 `POST /sessions/forget {id,kind:"device"|"failure"}`。
 - **数据最小化**：服务器日志是 Caddy 自己的 JSON access log，Caddy 默认隐藏 Cookie 与 Authorization，插件只解析 `remote_ip`、`User-Agent`、`ts`、`status`、`method`、`uri`，不读取或返回门禁 cookie、DSH cookie、密码或哈希。日志路径 `/var/log/caddy/dsh-remote-access-access.log`，2 MB 轮转保留 3 份、最长 168 小时；设备与失败名单只写本机 `devices.json`（version 2）。
 - **部署**：新 `setup` 与 `rotate` 自动写入访问日志配置并创建 `/var/log/caddy` 权限；已配置的旧版本会显示「服务器尚未启用登录设备日志」，点「部署登录检测」会原密码、原门禁凭据只更新同版 Caddy 片段并平滑重载，不断现有登录。脚本在 `validate` 前后都创建/纠正日志文件属主与权限（caddy:caddy、600），避免 root 运行的 validate 留下 root 文件导致 caddy 服务退出；重载后最多等 20 秒确认 active 稳定，失败则回滚配置并恢复旧服务。接口为 `GET /dsh-remote-access/sessions`、`POST /sessions/trust {id,trusted}`、`POST /sessions/forget {id,kind}`、`POST /sessions/setup`，全部复用宿主登录鉴权。
-- **安全边界**：IP+UA 是审计指纹，不是密码学身份。同一 NAT/同一 UA 可能合并、攻击者换 IP/UA 会显示为新设备；因此 `trusted` 只用于区分告警，不是单独的设备准入令牌，当前没有逐设备强制下线。真正强制所有已登录浏览器下线要靠换密轮换；轮换后本机可信名单保留用于未来告警辨识，属于本地审计偏好而不是有效登录凭据。401 高频标记是检测，不是限速器或封禁系统。
+- **安全边界**：IP+浏览器/系统家族是粗粒度审计指纹，不是密码学身份。同一 NAT 下同家族可能误合并、攻击者换 IP 或换浏览器会显示为新设备；因此 `trusted` 只用于区分告警，不是单独的设备准入令牌，当前没有逐设备强制下线。真正强制所有已登录浏览器下线要靠换密轮换；轮换后本机可信名单保留用于未来告警辨识，属于本地审计偏好而不是有效登录凭据。401 高频标记是检测，不是限速器或封禁系统。
 
 ### 三系统模拟真机（iOS / Android / HarmonyOS）
 
@@ -169,10 +170,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.2/dsh-remote-station-0.14.2.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-station 0.14.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.14.2`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -207,13 +208,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.2/dsh-remote-station-0.14.2.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.2/dsh-remote-station-0.14.2.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -223,7 +224,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.2
 ```
 
 ### 源码目录
@@ -235,7 +236,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.14.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.14.2 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
@@ -349,7 +350,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 真实入口实测表明，慢主要发生在手机下载 DSH 的前端组件，而不是插件面板渲染：首屏 HTML 经 gzip 约几十 KB；两个合并插件 JS（包含本机已启用的全部 DSH/第三方插件）压缩后仍约 **7.1 MB + 6.1 MB**，经隧道首次传输可占几十秒，之后主应用才开始接管页面。普通空白等待会让手机看起来像卡死。
 
-- **鲸鱼娘品牌加载页**：v0.14 起，HTML 到达后立即显示内联 SVG/CSS 的 DSH 鲸鱼娘、品牌标与“正在游向你”；不下载图片、字体或脚本。应用根 `#root` 真正挂载后自动淡出；15 秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像 iframe 自行移除；暗色、刘海安全区与“减弱动态效果”适配。它不参与认证、业务或测速百分比。
+- **小肥鱼品牌加载页**：v0.14 起，HTML 到达后立即显示内联 CSS 的「小肥鱼」、DSH 品牌标与“正在游向你”。吉祥物由生图 MCP 纯文字从零生成，不输入外部参考图：圆滚滚蓝色小鲸鱼抱白米饭、豆眼腮红与头顶水花；压成约8KB WebP data URI 内嵌；不下载图片、字体或脚本。应用根 `#root` 真正挂载后自动淡出；15 秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像 iframe 自行移除；暗色、刘海安全区与“减弱动态效果”适配。它不参与认证、业务或测速百分比。
 - **SSH 隧道压缩**：新开的隧道使用 OpenSSH `-C`。Caddy 的 gzip 在反向隧道出口之后，因此隧道携带的是尚未压缩的原始 DSH JS；先压缩原始文本可减少本机上行到 VPS 的字节。已有隧道需重启 DSH（或断开后更新开通）才会换用新参数。
 - **Caddy 出口压缩**：站点 `encode zstd gzip`；支持 zstd 的现代手机优先拿到更小响应，其余浏览器按 Accept-Encoding 自动回退 gzip。已有服务器需要重新点一次「部署登录检测」或更新开通让新片段生效。
 - **浏览器缓存**：DSH 插件组合包带 `immutable` 长期缓存，同一手机回访通常不再走数 MB 下载；私有模式、清缓存、插件版本 rev 变化仍会重新下载。没域名的明文 HTTP 也更容易受运营商/浏览器策略影响，长期建议域名 HTTPS（同时获得 HTTP/2 多路复用）。

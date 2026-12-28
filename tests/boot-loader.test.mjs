@@ -22,8 +22,11 @@ test('启动加载页是自包含的结构化 index 注入行', () => {
   assert.ok(!withoutXmlns.includes('https://'))
 })
 
-test('鲸鱼娘加载页带品牌元素、暗色与减弱动效适配', () => {
+test('小肥鱼加载页带生图吉祥物、品牌元素、暗色与减弱动效适配', () => {
   assert.ok(BOOT_LOADER_HTML.includes('dshsb-mascot'))
+  assert.ok(BOOT_LOADER_HTML.includes('data:image/webp;base64,'))
+  assert.ok(BOOT_LOADER_HTML.includes('小肥鱼正在整理你的工作台'))
+  assert.ok(!BOOT_LOADER_HTML.includes('鲸鱼娘'))
   assert.ok(BOOT_LOADER_HTML.includes('正在游向你'))
   assert.ok(BOOT_LOADER_HTML.includes('DeepSeek Harness · Remote Station'))
   assert.ok(BOOT_LOADER_HTML.includes('dshsb-tail'))
@@ -31,6 +34,7 @@ test('鲸鱼娘加载页带品牌元素、暗色与减弱动效适配', () => {
   assert.ok(BOOT_LOADER_STYLE.includes('prefers-color-scheme:dark'))
   assert.ok(BOOT_LOADER_STYLE.includes('prefers-reduced-motion:reduce'))
   assert.ok(BOOT_LOADER_STYLE.includes('env(safe-area-inset-bottom)'))
+  assert.ok(BOOT_LOADER_STYLE.includes('aspect-ratio:1'))
 })
 
 test('加载页只在顶层窄屏显示，应用根挂载后淡出；慢网提示不假装进度百分比', () => {
