@@ -1,0 +1,52 @@
+import test from 'node:test'
+import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
+import {
+  BOOT_LOADER_HTML,
+  BOOT_LOADER_ID,
+  BOOT_LOADER_STYLE,
+  bootLoaderInjections,
+} from '../lib/boot-loader.js'
+
+test('启动加载页是自包含的结构化 index 注入行', () => {
+  const rows = bootLoaderInjections()
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0].kind, 'style')
+  assert.equal(rows[1].kind, 'html')
+  assert.equal(rows[1].placement, 'body')
+  assert.ok(rows[0].text.includes(`#${BOOT_LOADER_ID}`))
+  assert.ok(rows[1].html.includes(`id="${BOOT_LOADER_ID}"`))
+  assert.ok(!BOOT_LOADER_STYLE.includes('url('))
+  const withoutXmlns = BOOT_LOADER_HTML.replaceAll('http://www.w3.org/2000/svg', '')
+  assert.ok(!withoutXmlns.includes('http://'))
+  assert.ok(!withoutXmlns.includes('https://'))
+})
+
+test('鲸鱼娘加载页带品牌元素、暗色与减弱动效适配', () => {
+  assert.ok(BOOT_LOADER_HTML.includes('dshsb-mascot'))
+  assert.ok(BOOT_LOADER_HTML.includes('正在游向你'))
+  assert.ok(BOOT_LOADER_HTML.includes('DeepSeek Harness · Remote Station'))
+  assert.ok(BOOT_LOADER_HTML.includes('dshsb-tail'))
+  assert.ok(BOOT_LOADER_HTML.includes('dshsb-track'))
+  assert.ok(BOOT_LOADER_STYLE.includes('prefers-color-scheme:dark'))
+  assert.ok(BOOT_LOADER_STYLE.includes('prefers-reduced-motion:reduce'))
+  assert.ok(BOOT_LOADER_STYLE.includes('env(safe-area-inset-bottom)'))
+})
+
+test('加载页只在顶层窄屏显示，应用根挂载后淡出；慢网提示不假装进度百分比', () => {
+  assert.ok(BOOT_LOADER_HTML.includes('max-width:860px'))
+  assert.ok(BOOT_LOADER_HTML.includes('w.top!==w.self'))
+  assert.ok(BOOT_LOADER_HTML.includes("d.getElementById('root')"))
+  assert.ok(BOOT_LOADER_HTML.includes('root.childElementCount===0'))
+  assert.ok(BOOT_LOADER_HTML.includes('is-leaving'))
+  assert.ok(BOOT_LOADER_HTML.includes('is-slow'))
+  assert.ok(!/width:\s*\d+%/i.test(BOOT_LOADER_HTML))
+})
+
+test('反向隧道启用 SSH 压缩，VPS 出口优先 zstd 并保留 gzip 回退', () => {
+  const ssh = readFileSync(new URL('../lib/ssh.js', import.meta.url), 'utf8')
+  const caddy = readFileSync(new URL('../lib/caddy.js', import.meta.url), 'utf8')
+  assert.match(ssh, /'-N',\s*\n\s*\/\/[^\n]*\n\s*'-C'/u)
+  assert.equal((caddy.match(/encode zstd gzip/gu) || []).length, 2)
+  assert.ok(!/encode gzip\b/u.test(caddy))
+})

@@ -27,6 +27,10 @@
 
 ![DSH 远程访问面板与三系统模拟真机](assets/panel.png)
 
+手机首次打开、还在穿过隧道加载应用时，先显示自包含的鲸鱼娘品牌加载页（零额外请求；应用就绪自动淡出）：
+
+<img src="assets/boot-screen.png" alt="DSH 手机端鲸鱼娘品牌加载页" width="290">
+
 连接状态下，右侧手机屏幕不是假首页，而是实际本机 DSH 应用（截图来自隔离真实实例）：
 
 ![手机框内加载本机真实 DSH 页面，保留 IP 的测试样例](assets/live-mirror.png)
@@ -39,8 +43,7 @@
 - **填一次即可开通与日常控制**：自动生成 16 位密码、bcrypt、自建 Caddy 片段与回滚校验、反向 SSH 隧道、自动宿主信任；可检测、断开、换密。持久开关控制「随 DSH 启动自动连接」和「意外退出自动重启守护」；Desktop 重启会恢复可见窗口。
 - **登录设备与失败尝试审计**：只读 Caddy JSON 日志，列出已认证浏览器/系统、IP、在线状态、首末活动、请求数与路径；新设备红警与通知，可标可信、忘记记录；401 失败尝试单独聚合，同一来源 ≥5 次显示高频告警，发现异常可一键换密下线全部设备。名单设备保留 90 天/最多 200 台，失败来源保留 7 天/最多 100 个。
 - **只用自己的服务器、零运行时依赖**：纯 Node ESM 与原生 React bundle；无第三方运行包、无编译步骤、无公共中转。审计与模拟真机的能力边界见[使用指南](docs/GUIDE.md)。
-
-![官方 DSH Desktop 中打开的远程访问面板](assets/desktop-panel.png)
+- **手机首屏加载更快**：反向隧道开启 SSH 压缩，原始页面与 JS 在离开电脑前先压缩；Caddy 出口优先 zstd、保留 gzip。启动加载页内联在首屏 HTML 里，品牌画面不等任何插件资源。
 
 登录设备审计（合成展示数据，保留 IP）：
 
@@ -53,17 +56,17 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
 ```
 
-也可安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.13.1`。npm 包名为 **`dsh-remote-station`**；发布到 npm 后可执行 `dsh plugin --profile web add dsh-remote-station`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+也可安装 Git 标签：`dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.0`。npm 包名为 **`dsh-remote-station`**；发布到 npm 后可执行 `dsh plugin --profile web add dsh-remote-station`。重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
 先启动一次应用初始化 `desktop` profile，完全退出；用应用内插件管理安装，或调用 Desktop 自带 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。
@@ -79,7 +82,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 
 点 **开通手机访问**，成功后用手机打开面板显示的入口和一次性密码。已有旧配置升级后，在「已登录设备审计」点 **部署登录检测** 启用日志。对话里的 `remote_access_*` 工具仍可供 agent 自动化与排障。
 
-> **包名**：从 0.13.1 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
+> **包名**：从 0.14.0 起包名为 `dsh-remote-station`，源码仓库地址仍是 `cslkkl/dsh-remote-access`。旧 npm 名 `dsh-remote-access` 是另一个项目，别与本站混淆。已有本地链接安装的远程配置、API 路径与工具名继续兼容；升级到新包名后需要重启 DSH。
 
 ## 安全边界
 

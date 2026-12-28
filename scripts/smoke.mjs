@@ -387,6 +387,18 @@ check('连接态手机预览嵌入同源真实 DSH iframe，已移除仿造首�
   assert.ok(!client.includes('phone.sampleReply)'))
 })
 
+check('面板默认只呈现当前状态与主操作，检测/运行设置/技术细节按需展开', () => {
+  const client = readFileSync(join(root, 'lib/client/index.js'), 'utf8')
+  assert.ok(!client.includes('function Guide('))
+  assert.ok(!client.includes('function DetectItem('))
+  assert.ok(!client.includes('h(Guide, { t })'))
+  assert.ok(!client.includes("className: 'dra-detect-grid' }"))
+  assert.ok(client.includes('hidden: !showRuntime'))
+  assert.ok(client.includes('hidden: !showTech'))
+  assert.ok(client.includes("t(editOpen ? 'edit.close' : 'edit.open')"))
+  assert.ok(client.includes('!state?.configured'))
+})
+
 check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () => {
   assert.equal(
     panelApi.targetAuthority({ scheme: 'http', publicPort: 80, vpsHost: '203.0.113.10' }),

@@ -37,17 +37,17 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 
 ### 面板上有什么
 
-- **三步说明**：准备服务器、填写并开通、手机打开；第一次用不必先读长文档。
-- **自动检测配置**：打开即检测本机环境并给出彩色状态卡；地址/端口/密钥变化后自动重新预检，不需要先点按钮。
-- **一次填写表单**：服务器地址、SSH 用户与端口、可选私钥路径、可选域名、手机登录用户名与密码。留空项使用安全默认值，提交按钮会显示配置进度。
+- **未开通只留一件事**：一行准备条件（Debian/Ubuntu、root 免密 SSH、放行 22/80）加一次填写表单。服务器地址、SSH 用户与端口、可选私钥路径、可选域名、手机登录用户名与密码；留空项用安全默认值。
+- **自动检测只在需要时出声**：本机环境正常时仅显示一行“已就绪，SSH 与密钥会自动填入”；缺 SSH、密钥路径错误、服务器不可达或权限不足才直接显示对应提示与重新检测，不再铺八张技术状态卡。
 - **开通结果卡**：成功后就地显示手机入口、登录用户名和自动生成的 16 位随机密码；密码只在这一次结果里出现，可一键复制。
-- **当前连接**：隧道进程、服务器回环端口、宿主信任状态、手机入口、访问方式、最近开通/换密时间；可切换「随 DSH 启动自动连接」与「DSH 退出后自动重启」、检测连接、断开隧道、加入信任列表、打开入口。
+- **已开通先看当前状态**：面板优先显示「当前连接」与「已登录设备审计」。当前卡只保留手机入口（复制/打开）和检测连接、断开隧道、更换密码等主操作；运行开关、端口/信任指标、最近时间等收进按需展开的「自动运行与守护」「技术详情」。整块开通表单也默认收起，点「修改服务器配置」才展开。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
+- **设备与失败审计**：有新设备或失败尝试才展开告警、失败来源及说明；默认干净状态只保留设备汇总与刷新，不再展示空的失败说明块。
 - **三系统真机外观与真实 DSH 镜像**：右侧三台 2026 旗舰外壳随表单与连接状态切换；未开通时可预览填参，连接后手机框内直接加载本机真实 DSH 页面，可用鼠标在真实输入框和按钮上操作，见下一节。
 
 ### 自动检测配置
 
-面板把只读预检放在表单顶部，用状态点区分通过、待处理与失败：
+预检仍在后台只读执行并自动回填，但界面只显示摘要或异常；内部检查项如下：
 
 - **本机 SSH**：查找系统 `ssh` 客户端并读取版本；缺失时给出安装提示。
 - **本机密钥**：扫描 `~/.ssh/id_ed25519`、`id_ecdsa`、`id_rsa`，只读取对应的 `.pub` 计算 SHA256 指纹，不读取或返回私钥内容；检测到首选密钥会自动回填「SSH 私钥路径」，手填不存在的路径会标红。
@@ -62,7 +62,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 
 ### 随 DSH 启动自动连接开关
 
-「当前连接」卡片顶部有 `role="switch"` 的开关，默认开启，选择保存到 `$DSH_HOME/dsh-remote-access/remote-access.json` 的 `autoStart` 字段，旧状态缺字段按开启处理：
+「当前连接」卡片底部点开「自动运行与守护」，里面有 `role="switch"` 的开关，默认开启，选择保存到 `$DSH_HOME/dsh-remote-access/remote-access.json` 的 `autoStart` 字段，旧状态缺字段按开启处理：
 
 - **开启**：下次执行 `dsh web`、插件加载并读到已保存的 VPS 配置时，自动拉起反向 SSH 隧道；断线仍每 5 秒重试。若当前会话此前因关闭开关没有启动隧道，重新打开开关会立即建立并恢复自动重连。
 - **关闭**：只写入「下次 DSH 启动不自动连接」。当前已经运行的隧道和当前会话的重连保持原样，不会突然掉线；需要立刻下线用「断开隧道」。下次 DSH 启动时保持未连接，顶部状态显示「自启动已关闭」，隧道指标显示同名状态。
@@ -169,10 +169,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-station 0.13.1`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.14.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -207,13 +207,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.13.1/dsh-remote-station-0.13.1.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.0/dsh-remote-station-0.14.0.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -223,7 +223,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.13.1
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.0
 ```
 
 ### 源码目录
@@ -235,7 +235,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.13.1 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.14.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
@@ -344,6 +344,16 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile；不满足时仍需手工配置 `trustedHosts`。
 - 单机单服务器一组连接参数；轮换密码或用户名通过面板或 `remote_access_rotate`（必须新密码）完成。
 - 插件不在后台自动重签到期 cookie；插件不判断服务器所在地或域名备案状态。
+
+## 手机首屏加载与优化
+
+真实入口实测表明，慢主要发生在手机下载 DSH 的前端组件，而不是插件面板渲染：首屏 HTML 经 gzip 约几十 KB；两个合并插件 JS（包含本机已启用的全部 DSH/第三方插件）压缩后仍约 **7.1 MB + 6.1 MB**，经隧道首次传输可占几十秒，之后主应用才开始接管页面。普通空白等待会让手机看起来像卡死。
+
+- **鲸鱼娘品牌加载页**：v0.14 起，HTML 到达后立即显示内联 SVG/CSS 的 DSH 鲸鱼娘、品牌标与“正在游向你”；不下载图片、字体或脚本。应用根 `#root` 真正挂载后自动淡出；15 秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像 iframe 自行移除；暗色、刘海安全区与“减弱动态效果”适配。它不参与认证、业务或测速百分比。
+- **SSH 隧道压缩**：新开的隧道使用 OpenSSH `-C`。Caddy 的 gzip 在反向隧道出口之后，因此隧道携带的是尚未压缩的原始 DSH JS；先压缩原始文本可减少本机上行到 VPS 的字节。已有隧道需重启 DSH（或断开后更新开通）才会换用新参数。
+- **Caddy 出口压缩**：站点 `encode zstd gzip`；支持 zstd 的现代手机优先拿到更小响应，其余浏览器按 Accept-Encoding 自动回退 gzip。已有服务器需要重新点一次「部署登录检测」或更新开通让新片段生效。
+- **浏览器缓存**：DSH 插件组合包带 `immutable` 长期缓存，同一手机回访通常不再走数 MB 下载；私有模式、清缓存、插件版本 rev 变化仍会重新下载。没域名的明文 HTTP 也更容易受运营商/浏览器策略影响，长期建议域名 HTTPS（同时获得 HTTP/2 多路复用）。
+- **仍未消除的上限**：这条链路是“你的电脑上行 → SSH 隧道 → 手机网络”，首次冷加载仍取决于两端带宽与本机已启用插件数量。给手机更快的上行/Wi‑Fi、减少不必要插件或配置 HTTPS 都能缩短等待；加载页改善感知与品牌，不会把 13 MB 压缩包变成零字节。
 
 ## 故障排查
 

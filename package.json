@@ -1,7 +1,7 @@
 {
   "name": "dsh-remote-station",
-  "version": "0.13.1",
-  "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，自动检测配置，三系统真机外观在连接后镜像本机真实 DSH 页面、已登录设备与失败登录审计、可信/忘记/保留期、Caddy 安全重载、随 DSH 启动开关与意外退出自动重启守护。",
+  "version": "0.14.0",
+  "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，极简面板、自动检测、连接后镜像真实 DSH、手机鲸鱼娘品牌加载页、SSH 压缩与 zstd/gzip、设备与失败登录审计、自启动及守护。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -25,9 +25,9 @@
     "SECURITY.md",
     "assets/hero.png",
     "assets/panel.png",
-    "assets/desktop-panel.png",
     "assets/audit-panel.png",
     "assets/live-mirror.png",
+    "assets/boot-screen.png",
     "icon.svg",
     "LICENSE"
   ],
