@@ -21,12 +21,12 @@ npm run format       # Prettier 写回
 
 提交前 hooks 自动 Prettier、语法、smoke、docs；CI 只读跑 syntax → smoke → test → docs → lint，`npm ci --ignore-scripts`。完整链接/换行用 maintenance-flow 脚本并排除 `dist`。
 
-## 当前快照（v0.14.8 无障碍与HTTP透明提醒 UX 优化候选，npm等待写授权）
+## 当前快照（v0.14.8 无障碍与HTTP透明提醒 UX 优化已发 GitHub，npm等待写授权）
 
 - 发布：GitHub [v0.14.5](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.5) 与官方 npm `dsh-remote-station@0.14.5` 当时均已上线（npm latest仍为0.14.5），`maintainers=cslkkl`；npm 下载 tarball 1,057,426 bytes，SHA-256 `03BA0B06C89FD804B01C5EE983A3B12883A734D1ECCCE48582A5281CBF8F2CC5`，与本地及 GitHub 资产一致。registry 另有 npm 引导占位 `0.0.0-stage`，不在 latest。
 - 热修发布：`v0.14.6` GitHub Release 已上线，CI 52322521433 成功；npm 官方 latest 仍为0.14.5，自动发布遇EOTP等待浏览器写授权。 `dsh-remote-station-0.14.6.tgz` 31 文件/1057802 bytes/SHA-256 `10A2DA96E06521E86F50CAB3297810CBDC67E89CE5ADF791259DC77DC87ED7FE`；tarball SHA-256 `10A2DA96E06521E86F50CAB3297810CBDC67E89CE5ADF791259DC77DC87ED7FE`。真实公网入口确认200且含boot标记，但隔离延迟插件复现：`#root`先出现24字符加载占位壳、控件0，旧判定仅看子节点数会提前淡出露白；现改为真实控件门控+360ms稳定，延迟期间加载页持续显示，正常Android WebKit加载后移除且可输入，errors0。
 - 门面发布：`v0.14.7` GitHub Release 已上线，CI 52333535279 成功；`dsh-remote-station-0.14.7.tgz` 31 文件、869843 bytes、SHA-256 `1B5446D92BCEDFFEA44D90DF8B9B03375A0067664BF0EC9CCD8C8C006AF4951B`；README 全新首屏生图主视觉、npm 徽章、7条能力、真实预览、按角色入口；GitHub description/homepage 已更新指向 npm。npm 仍未发布，待维护者完成写授权。
-- UX候选：`v0.14.8` `dsh-remote-station-0.14.8.tgz` 31文件/870805 bytes/SHA-256 `7D0C855F26A0A3871A15378F0EBFCB2AEA036ECEE3DF17B1E81D3F32A6529649`。连接详情抽屉加 aria-modal/haspopup/expanded，自动聚焦关闭按钮，Escape关闭并焦点还原地址栏；HTTP明文主卡入口下显示单一浅黄提醒，HTTPS时不显示；手机详情说明改为操作真实本机会话。隔离Chromium回归 focused=sheet-close,Escape sheet0/focusBack=true/expanded=false,httpWarning显示，旧 disclosures/phase回归过，errors0；深色面板实图可读；smoke新增静态回归至26。
+- UX发布：`v0.14.8` GitHub Release 已上线，CI 52339762283 成功；`dsh-remote-station-0.14.8.tgz` 31文件/870805 bytes/SHA-256 `7D0C855F26A0A3871A15378F0EBFCB2AEA036ECEE3DF17B1E81D3F32A6529649`。连接详情抽屉加 aria-modal/haspopup/expanded，自动聚焦关闭按钮，Escape关闭并焦点还原地址栏；HTTP明文主卡入口下显示单一浅黄提醒，HTTPS时不显示；手机详情说明改为操作真实本机会话。隔离Chromium回归 focused=sheet-close,Escape sheet0/focusBack=true/expanded=false,httpWarning显示，旧 disclosures/phase回归过，errors0；深色面板实图可读；smoke新增静态回归至26。
 - 门禁：`npm run check` 语法 13/13 + Prettier 全绿；`npm test` 15 条；smoke 26 条；check-docs 24 个受管 Markdown；维护脚本链接 54 links 0 error/warning、换行一致；naming compatible（旧工具/路由前缀告警为兼容保留）。
 - 门面：README 首屏用生图 MCP 宽幅云海主视觉 `assets/hero.webp`（1600×900、约156KB）与人工排版标题/中文标语/安装命令胶囊；GitHub 社交卡 `assets/social-preview.png` 1280×640；角色参考与 CC 条款记于 [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)。README 以价值→7条能力→真实预览→安装→边界→角色入口组织，旧 hero.png 已移除。
 - 包身份：npm、Host export `name`、Cordis insert id/name、Client loader id 为 `dsh-remote-station`；仓库 URL、`$DSH_HOME/dsh-remote-access`、`/dsh-remote-access/*`、`remote_access_*` 工具、Client 内部 NS/KEY、Caddy 片段/审计日志/备份路径为兼容既有部署而保留旧名。
