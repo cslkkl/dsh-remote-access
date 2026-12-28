@@ -1,6 +1,6 @@
 {
   "name": "dsh-remote-station",
-  "version": "0.14.9",
+  "version": "0.14.10",
   "description": "DeepSeek Harness 远程访问插件：适配 Web 与 Desktop，极简面板、自动检测、连接后镜像真实 DSH、手机小肥鱼品牌加载页、SSH 压缩与 zstd/gzip、设备与失败登录审计、自启动及守护。",
   "type": "module",
   "main": "./lib/index.js",
