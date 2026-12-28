@@ -51,5 +51,5 @@ npm run format       # Prettier 写回
 - **Desktop**：Host 是 Electron RunAsNode 子进程；实际随机端口由 `getOrigin()` 覆盖。守护监视 GUI `ppid`，重启去 RunAsNode、`windowsHide:false`，正常关闭写停止标记。不是 OS 服务。
 - **Caddy 部署**：root `validate` 会创建 root 属主日志文件；validate 前后都 chown `caddy:caddy`、chmod600，reset-failed，重载后等 active 稳定，失败回滚旧配置并恢复服务。审计只读日志字段，不读 Cookie/Authorization。
 - **审计**：401 与成功设备分桶；同 IP+浏览器/系统家族合并，NAT 可能误合并、换 IP/浏览器新建，不是密码学令牌。旧名单 v3 迁移只看本机文件。
-- **启动页**：只顶层 ≤860px 显示，`#root` 有子节点后淡出；镜像 iframe 自行移除；无外部请求/假百分比。小肥鱼来自图生图参考并受 CC BY-NC-SA，不要按纯原创/可商用素材宣传。
+- **启动页**：只顶层 ≤860px 显示；必须等 `#root` 出现真实按钮/输入/可编辑区/弹窗、文字≥24字符且连续稳定360ms才淡出；仅24字符占位壳/控件0时保持加载页。镜像 iframe 自行移除；无外部请求/假百分比。小肥鱼来自图生图参考并受 CC BY-NC-SA，不要按纯原创/可商用素材宣传。
 - **网络与测试**：真实入口冷加载耗时在 DSH 合并插件大包（gzip后约13MB跨两份），不在加载页绘制；测速会占本机上行。Windows WebKit 受宿主125%缩放，以物理视口折算得393 CSS，非真iOS设备。
