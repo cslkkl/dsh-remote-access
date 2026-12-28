@@ -19,12 +19,13 @@ npm run format       # Prettier 写回
 
 提交前保留 hooks：`.pre-commit-config.yaml` 自动 Prettier、语法、冒烟与文档自检；CI 只读运行 syntax/smoke/test/docs/lint。完整链接/锚点/换行用 maintenance-flow 脚本并排除 `dist`。
 
-## 当前交付与验证快照（v0.14.4 原参考重新生成五指挥手，用户已确认并已发 GitHub，npm 待登录发布）
+## 当前交付与验证快照（v0.14.5 审计卡片二次精简候选，npm 待登录发布）
 
 - 包身份：npm 包名、Host export `name`、Cordis insert id/name、Client loader id 均为 `dsh-remote-station`；仓库 URL、`$DSH_HOME/dsh-remote-access` 状态/审计、`/dsh-remote-access/*` API、`remote_access_*` 工具、Client 内部 NS/KEY 与 Caddy 片段/日志路径保留旧名，保证真实部署与 UI 状态兼容。旧 npm 名是另一项目。
 - 能力：Web/Desktop 原生面板、自动检测、三系统真机外观与连接态真实本机 DSH iframe 镜像、开通/停隧道/换密、启动开关、Web/Desktop 守护重启、设备与失败登录审计、可信/忘记/保留期。
 - 门禁：`npm run check` 13/13、Prettier 全绿；`npm run smoke` 25 条；`npm test` 15 条（boot-loader 4 + Safari指纹归并/旧名单迁移 2）；`check-docs` 21 个受管 Markdown。
-- 发布状态：`v0.14.4` GitHub Release 已上线，`dsh-remote-station-0.14.4.tgz` 31 文件、1096214 bytes、SHA-256 `C1B4AE06C1C8DCCA7BF77D3991076B1816A0BE78B5BF0AA8D46DA3BDAD9C923C`；CI 52307575932 成功；npm仍待登录。
+- 发布候选：`v0.14.5` `dist/dsh-remote-station-0.14.5.tgz` 31 文件、1057426 bytes、SHA-256 `03BA0B06C89FD804B01C5EE983A3B12883A734D1ECCCE48582A5281CBF8F2CC5`；npm仍待登录。
+- v0.14.5 审计 UI 二次精简：顶部 stats 只留设备总数/在线数；新设备只一条浅黄色 `dra-audit-review`（无重复数量、红警、按钮）；设备单行摘要（浏览器/系统+徽章+IP+最近活动+累计请求+信任/忘记），移除首末路径/时间 grid。401 失败登录由大红警告改为原生 `<details>` 默认折叠的中性行“N 次错误尝试已被密码拦截 · M 个来源”，展开才看前8来源与解释；名单/保留说明另收 `dra-audit-about` 折叠。隔离 Chromium 合成回归：initial failureOpen0/visibleRows0/summary“7次已被密码拦截·1来源”、review一次；标可信后 review0；新增设备 review+notice、可见3行；点 review 打开换密；展开失败→1行→忘记→失败块移除；errors0，截图 `assets/audit-panel.png`。
 - `dsh-plugin-debugging` 实测发现并修复：v0.13.0 镜像 iframe 内仍注册侧栏「远程访问」，点击后在镜像内再生成嵌套镜像，可重复递归。v0.13.1 `apply()` 在 `window.top !== window.self` 时直接返回，不注册 locale/slot；隔离打包实机回归：iframe=DeepSeek Harness、440×875、真实欢迎/输入区，`nestedRemoteButtons=0`、`nestedFrames=0`、真实键入/Backspace 生效、连接详情 href 正常。最终网络环境出现 `ERR_NETWORK_CHANGED` 控制台噪声，非插件异常；功能断言全部通过。
 - v0.14 面板信息层级：未配置只留一行准备条件+表单，正常检测只一行就绪、异常才显示 hint；Guide/八格检测卡移除。已配置优先当前连接+审计，`showRuntime/showTech` 默认隐藏开关/指标/备注，`editOpen` 默认收起整块表单；审计空失败块/无名单说明隐藏。隔离 Chromium 断言：未配置 guide=0/detectGrid=0/compactDetection=1/current=0/form=1；配置态 current=1/formCollapsed=true/runtimeVisible=0/technicalVisible=0，展开后 runtimeVisible=2/technicalVisible=1/edit form=1/compactDetection=1；审计/镜像回归通过。README `assets/panel.png` 已更新为脱敏新界面。
 - v0.14 手机首屏实测：真实公网入口预热后 HTML gzip 56KB 约0.5–0.9s、主 JS gzip460KB 约2–5s；慢的主因是 DSH 两份合并插件包 gzip 后约7.1MB+6.1MB，首次经真实隧道约46s+21s（覆盖本机全部启用插件，本插件仅占小部分），非 DOM 渲染。优化：`spawnTunnel` 加 SSH `-C` 压缩原始上行；站点 `encode zstd gzip`（旧客户端回退）；浏览器 immutable 缓存保留。体积上限仍在，不能宣称首次13MB变零；需重启 DSH/新隧道与新 Caddy 片段才实际生效。
