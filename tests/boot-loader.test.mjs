@@ -37,11 +37,16 @@ test('小肥鱼加载页带生图吉祥物、品牌元素、暗色与减弱动�
   assert.ok(BOOT_LOADER_STYLE.includes('aspect-ratio:1'))
 })
 
-test('加载页只在顶层窄屏显示，应用根挂载后淡出；慢网提示不假装进度百分比', () => {
+test('加载页只在顶层窄屏显示，真实控件稳定渲染后才淡出；慢网提示不假装进度百分比', () => {
   assert.ok(BOOT_LOADER_HTML.includes('max-width:860px'))
   assert.ok(BOOT_LOADER_HTML.includes('w.top!==w.self'))
   assert.ok(BOOT_LOADER_HTML.includes("d.getElementById('root')"))
   assert.ok(BOOT_LOADER_HTML.includes('root.childElementCount===0'))
+  assert.ok(BOOT_LOADER_HTML.includes('root.querySelector('))
+  assert.ok(BOOT_LOADER_HTML.includes('[contenteditable="true"]'))
+  assert.ok(BOOT_LOADER_HTML.includes('[role="dialog"]'))
+  assert.ok(BOOT_LOADER_HTML.includes('readySince=Date.now()'))
+  assert.ok(BOOT_LOADER_HTML.includes('Date.now()-readySince<360'))
   assert.ok(BOOT_LOADER_HTML.includes('is-leaving'))
   assert.ok(BOOT_LOADER_HTML.includes('is-slow'))
   assert.ok(!/width:\s*\d+%/i.test(BOOT_LOADER_HTML))

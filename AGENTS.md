@@ -20,9 +20,10 @@ npm run format       # Prettier 写回
 
 提交前 hooks 自动 Prettier、语法、smoke、docs；CI 只读跑 syntax → smoke → test → docs → lint，`npm ci --ignore-scripts`。完整链接/换行用 maintenance-flow 脚本并排除 `dist`。
 
-## 当前快照（v0.14.5）
+## 当前快照（v0.14.6 加载页提前撤除热修候选）
 
 - 发布：GitHub [v0.14.5](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.5) 与官方 npm `dsh-remote-station@0.14.5` 均已上线，`maintainers=cslkkl`；npm 下载 tarball 1,057,426 bytes，SHA-256 `03BA0B06C89FD804B01C5EE983A3B12883A734D1ECCCE48582A5281CBF8F2CC5`，与本地及 GitHub 资产一致。registry 另有 npm 引导占位 `0.0.0-stage`，不在 latest。
+- 热修候选：`v0.14.6` `dsh-remote-station-0.14.6.tgz` 31 文件/1057802 bytes/SHA-256 `10A2DA96E06521E86F50CAB3297810CBDC67E89CE5ADF791259DC77DC87ED7FE`。真实公网入口确认200且含boot标记，但隔离延迟插件复现：`#root`先出现24字符加载占位壳、控件0，旧判定仅看子节点数会提前淡出露白；现改为真实控件门控+360ms稳定，延迟期间加载页持续显示，正常Android WebKit加载后移除且可输入，errors0。
 - 门禁：`npm run check` 语法 13/13 + Prettier 全绿；`npm test` 15 条；smoke 25 条；check-docs 23 个受管 Markdown；维护脚本链接 49 links 0 error/warning、换行一致；naming compatible（旧工具/路由前缀告警为兼容保留）。
 - 包身份：npm、Host export `name`、Cordis insert id/name、Client loader id 为 `dsh-remote-station`；仓库 URL、`$DSH_HOME/dsh-remote-access`、`/dsh-remote-access/*`、`remote_access_*` 工具、Client 内部 NS/KEY、Caddy 片段/审计日志/备份路径为兼容既有部署而保留旧名。
 - 功能：Web/Desktop 原生面板；自动检测；三系统真机外观与连接态真实本机 DSH iframe；开通/停隧道/换密；启动与退出守护开关；紧凑设备审计、可信/忘记、保留期。
