@@ -7,6 +7,7 @@
 - `lib/` 即产物；改后跑 `npm run check`、`npm test`、`npm run smoke`。改 Client/Host 后从 tarball 在隔离 Web 做真实浏览器回归；测试用独立 `DSH_HOME`，不碰真实状态。
 - 用户层用法只在 [README.md](README.md) 与 [docs/GUIDE.md](docs/GUIDE.md)；本文件只留当前仪表盘、约束与指针，发布历史放 git / GitHub Releases。
 - 设计决策与调查依据放 [.agents/notes/](.agents/notes/)；事故复盘在 [docs/postmortem/](docs/postmortem/)。
+- 客户侧 Agent 自动部署/交付看 [docs/AGENT-SETUP.md](docs/AGENT-SETUP.md)；人类上手看 [docs/GUIDE.md](docs/GUIDE.md)。
 
 ## 常用命令
 
@@ -24,7 +25,7 @@ npm run format       # Prettier 写回
 
 - 发布：GitHub [v0.14.5](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.5) 与官方 npm `dsh-remote-station@0.14.5` 当时均已上线（npm latest仍为0.14.5），`maintainers=cslkkl`；npm 下载 tarball 1,057,426 bytes，SHA-256 `03BA0B06C89FD804B01C5EE983A3B12883A734D1ECCCE48582A5281CBF8F2CC5`，与本地及 GitHub 资产一致。registry 另有 npm 引导占位 `0.0.0-stage`，不在 latest。
 - 热修发布：`v0.14.6` GitHub Release 已上线，CI 52322521433 成功；npm 官方 latest 仍为0.14.5，自动发布遇EOTP等待浏览器写授权。 `dsh-remote-station-0.14.6.tgz` 31 文件/1057802 bytes/SHA-256 `10A2DA96E06521E86F50CAB3297810CBDC67E89CE5ADF791259DC77DC87ED7FE`；tarball SHA-256 `10A2DA96E06521E86F50CAB3297810CBDC67E89CE5ADF791259DC77DC87ED7FE`。真实公网入口确认200且含boot标记，但隔离延迟插件复现：`#root`先出现24字符加载占位壳、控件0，旧判定仅看子节点数会提前淡出露白；现改为真实控件门控+360ms稳定，延迟期间加载页持续显示，正常Android WebKit加载后移除且可输入，errors0。
-- 门禁：`npm run check` 语法 13/13 + Prettier 全绿；`npm test` 15 条；smoke 25 条；check-docs 23 个受管 Markdown；维护脚本链接 49 links 0 error/warning、换行一致；naming compatible（旧工具/路由前缀告警为兼容保留）。
+- 门禁：`npm run check` 语法 13/13 + Prettier 全绿；`npm test` 15 条；smoke 25 条；check-docs 24 个受管 Markdown；维护脚本链接 54 links 0 error/warning、换行一致；naming compatible（旧工具/路由前缀告警为兼容保留）。
 - 包身份：npm、Host export `name`、Cordis insert id/name、Client loader id 为 `dsh-remote-station`；仓库 URL、`$DSH_HOME/dsh-remote-access`、`/dsh-remote-access/*`、`remote_access_*` 工具、Client 内部 NS/KEY、Caddy 片段/审计日志/备份路径为兼容既有部署而保留旧名。
 - 功能：Web/Desktop 原生面板；自动检测；三系统真机外观与连接态真实本机 DSH iframe；开通/停隧道/换密；启动与退出守护开关；紧凑设备审计、可信/忘记、保留期。
 - 面板：未配置只显示一行准备条件 + 表单，检测默认一行就绪或异常提示；已配置优先当前连接与审计，修改表单、运行开关、技术指标默认折叠。每台设备一行摘要；新设备只有一条浅黄色提示；401 默认折叠成中性“已被密码拦截”，展开最多8来源；名单说明另折叠。

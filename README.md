@@ -96,6 +96,7 @@ GitHub [v0.14.6](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.
 ## 参与和文档
 
 - 改代码或补文档：先看[贡献指南](CONTRIBUTING.md)与[模块手册](lib/README.md)；维护索引见 [AGENTS.md](AGENTS.md)。
+- 让另一个 Agent 代部署：把 [Agent 部署手册](docs/AGENT-SETUP.md) 交给它，内含环境清单、自行探测与向用户索取信息、开通/验证/排障/交接格式。
 - 发现安全问题：按[安全策略](SECURITY.md)私下报告，别在公开 issue 贴真实密钥、哈希、cookie 或服务器地址。
 - 加载页「小肥鱼」插画仅由网络原版参考重新生成，挥手五指经放大核对；[美术来源与许可](assets/ATTRIBUTION.md)记录参考来源、作者署名、生成过程与 CC BY-NC-SA 4.0 条款。
 
