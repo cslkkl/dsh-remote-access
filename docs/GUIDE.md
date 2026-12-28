@@ -236,7 +236,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。npm 公开发布后可用 `dsh plugin --profile web add dsh-remote-station`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm 已上线，可直接 `dsh plugin --profile web add dsh-remote-station`，或固定 `dsh-remote-station@0.14.5`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
