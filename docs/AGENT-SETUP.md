@@ -9,20 +9,20 @@
 
 ## 1. 需要什么
 
-| 项目                                      | 谁提供                                   | 默认 / 获取方式                                                                                                                                                                                                                           |
-| ----------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 插件包                                    | Agent 自行获取                           | 优先 GitHub [v0.14.14](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.14.14) tarball；npm latest 已上线 0.14.14，可用 `dsh plugin --profile web add dsh-remote-station@0.14.14`。不要安装已废弃的 npm 名 `dsh-remote-access` |
-| 本机 DSH Web 或官方 Desktop               | 客户已有；Agent 先检查                   | 本仓库是插件，不包含 DSH 本体。Web 需 Node `^24.22.3                                                                                                                                                                                      |     | >=26.13.1`；兼容 DSH `^0.3.0-rc.4 |     | ^0.4.0-rc.1` |
-| 本机 DSH profile                          | Agent 检查                               | Web 通常 `web`，官方 Desktop 为 `desktop`；目标 profile 需实际在客户电脑运行                                                                                                                                                              |
-| SSH 客户端                                | Agent 检查并尽量自行准备                 | 系统 `ssh` / `ssh-keygen`；Windows 可安装/启用 OpenSSH Client                                                                                                                                                                             |
-| 可用 SSH 私钥                             | Agent 先找，缺失再请求客户               | 先查 `~/.ssh/id_ed25519`、`id_ecdsa`、`id_rsa`；仅读取 `.pub` 指纹。需客户同意才生成新密钥，不覆盖已有密钥                                                                                                                                |
-| VPS 公网地址或服务器名                    | 从已有配置/环境查；未知则问客户          | 客户自己的 Debian/Ubuntu VPS，Agent 不能凭空猜                                                                                                                                                                                            |
-| VPS SSH 用户名与端口                      | Agent 可先试默认再问                     | 默认 `root` / `22`；安装 Caddy 需要 root；只支持公钥免密 SSH                                                                                                                                                                              |
-| 公钥已加入服务器的 root `authorized_keys` | Agent 可检查登录是否成功；缺权限时找客户 | 客户在云控制台或服务器添加**公钥**；Agent 只把 `.pub` 内容交给客户，不给私钥正文                                                                                                                                                          |
-| 域名与 DNS（可选，安全推荐）              | 必须客户提供并拥有管理权                 | 没有域名用 `http://IP` 明文；需要 HTTPS 时客户提供域名并把 A/AAAA 指向 VPS，放行80/443，确认云厂商/备案/证书签发可通                                                                                                                      |
-| 手机登录用户名                            | 客户偏好；默认 `dsh`                     | 字母数字点下划线短横线1–32位；可改，不是 SSH 用户名                                                                                                                                                                                       |
-| 手机登录密码                              | 客户自己保管                             | 建议不传密码，让插件生成16位随机密码；工具只在当次结果返回一次，转交客户密码管理器后不在后续日志复述                                                                                                                                      |
-| 本机实际监听端口                          | Agent/插件自检                           | Web 常为3080；官方 Desktop 随机回环端口由插件读取 `webServer.getOrigin()` 自动处理，不要手填上次的随机值                                                                                                                                  |
+| 项目                                      | 谁提供                                   | 默认 / 获取方式                                                                                                                                                                                                                       |
+| ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 插件包                                    | Agent 自行获取                           | 优先 GitHub [v0.15.0](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.15.0) tarball；npm latest 已上线 0.15.0，可用 `dsh plugin --profile web add dsh-remote-station@0.15.0`。不要安装已废弃的 npm 名 `dsh-remote-access` |
+| 本机 DSH Web 或官方 Desktop               | 客户已有；Agent 先检查                   | 本仓库是插件，不包含 DSH 本体。Web 需 Node `^24.22.3                                                                                                                                                                                  |     | >=26.13.1`；兼容 DSH `^0.3.0-rc.4 |     | ^0.4.0-rc.1` |
+| 本机 DSH profile                          | Agent 检查                               | Web 通常 `web`，官方 Desktop 为 `desktop`；目标 profile 需实际在客户电脑运行                                                                                                                                                          |
+| SSH 客户端                                | Agent 检查并尽量自行准备                 | 系统 `ssh` / `ssh-keygen`；Windows 可安装/启用 OpenSSH Client                                                                                                                                                                         |
+| 可用 SSH 私钥                             | Agent 先找，缺失再请求客户               | 先查 `~/.ssh/id_ed25519`、`id_ecdsa`、`id_rsa`；仅读取 `.pub` 指纹。需客户同意才生成新密钥，不覆盖已有密钥                                                                                                                            |
+| VPS 公网地址或服务器名                    | 从已有配置/环境查；未知则问客户          | 客户自己的 Debian/Ubuntu VPS，Agent 不能凭空猜                                                                                                                                                                                        |
+| VPS SSH 用户名与端口                      | Agent 可先试默认再问                     | 默认 `root` / `22`；安装 Caddy 需要 root；只支持公钥免密 SSH                                                                                                                                                                          |
+| 公钥已加入服务器的 root `authorized_keys` | Agent 可检查登录是否成功；缺权限时找客户 | 客户在云控制台或服务器添加**公钥**；Agent 只把 `.pub` 内容交给客户，不给私钥正文                                                                                                                                                      |
+| 域名与 DNS（可选，安全推荐）              | 必须客户提供并拥有管理权                 | 没有域名用 `http://IP` 明文；需要 HTTPS 时客户提供域名并把 A/AAAA 指向 VPS，放行80/443，确认云厂商/备案/证书签发可通                                                                                                                  |
+| 手机登录用户名                            | 客户偏好；默认 `dsh`                     | 字母数字点下划线短横线1–32位；可改，不是 SSH 用户名                                                                                                                                                                                   |
+| 手机登录密码                              | 客户自己保管                             | 建议不传密码，让插件生成16位随机密码；工具只在当次结果返回一次，转交客户密码管理器后不在后续日志复述                                                                                                                                  |
+| 本机实际监听端口                          | Agent/插件自检                           | Web 常为3080；官方 Desktop 随机回环端口由插件读取 `webServer.getOrigin()` 自动处理，不要手填上次的随机值                                                                                                                              |
 
 ### 必须先向客户确认或索取的情况
 
@@ -37,7 +37,7 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.14/dsh-remote-station-0.14.14.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
 ```
 
 若官方 npm 已查到目标新版本，也可固定安装：
@@ -53,7 +53,7 @@ dsh plugin --profile web add dsh-remote-station@版本
 先启动一次应用初始化 `desktop` profile并完全退出；用随附 CLI（`<DESKTOP>` 为安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.14/dsh-remote-station-0.14.14.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
 ```
 
 重开 Desktop。侧栏应出现「远程访问」。新版本若要启用手机审计日志，可在面板点「部署登录检测」；新开通会自动部署。

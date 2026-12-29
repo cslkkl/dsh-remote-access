@@ -43,7 +43,7 @@ DSH 本体始终只监听 `127.0.0.1`，公网不暴露本机端口。
 - **已开通先看当前状态**：面板优先显示「当前连接」与「已登录设备审计」。「随 DSH 启动自动连接」开关固定在面板顶部标题栏，配置前后都能看到，默认开启；当前卡只保留手机入口（复制/打开）和检测连接、断开隧道、更换密码等主操作。退出自动重启开关、端口/信任指标、最近时间等仍在按需展开的「自动运行与守护」「技术详情」中。整块开通表单也默认收起，点「修改服务器配置」才展开。若当前是 HTTP 明文，入口下方会用一条浅黄色说明提醒长期公网使用补域名 HTTPS；HTTPS 已启用时不显示，避免重复。
 - **更换密码**：在面板内输入至少 8 位的新密码（需与旧密码不同），提交后旧密码、旧 cookie 和已登录设备一并失效。
 - **设备与失败审计**：默认只看到设备数量/在线数、简洁设备行；待确认新设备只出现一条浅黄色提示，失败尝试折叠成中性一行“已被密码拦截”，来源和说明默认不展开。
-- **三系统真机外观与真实 DSH 镜像**：右侧三台 2026 旗舰外壳随表单与连接状态切换，v0.14.13 起使用生图 MCP 重绘的透明金属机壳底图，内屏叠真实交互界面；未开通时可预览填参，连接后手机框内直接加载本机真实 DSH 页面，可用鼠标在真实输入框和按钮上操作，见下一节。
+- **三系统真机外观与真实 DSH 镜像**：右侧三台 2026 旗舰外壳随表单与连接状态切换，v0.15.0 起全部由纯 CSS 重做哑光金属中框、黑玻璃内圈、独立侧键与镜头；未开通时可预览填参，连接后手机框内直接加载本机真实 DSH 页面，可用鼠标在真实输入框和按钮上操作，见下一节。
 
 ### 自动检测配置
 
@@ -101,23 +101,23 @@ DSH 本体退出后，运行在其中的插件也会一起消失，无法由同�
 
 ### 三系统模拟真机（iOS / Android / HarmonyOS）
 
-面板右侧只保留三台 2026 旗舰样本。它们不是官方产品照片，也不是共用一套壳换名字：v0.14.13 起每台外框使用本地生图 MCP 按官方公开规格重绘的透明金属机壳底图（暖钛、冷蓝银、玫瑰金曲面各有独立中框、侧键、天线与挖孔），内屏仍由本页真实 UI 填充，并保留各自的状态栏、浏览器地址栏和壁纸色调。**连接后手机屏幕直接嵌入真实本机 DSH 页面**，不是仿造的聊天首页。
+面板右侧只保留三台 2026 旗舰样本。v0.15.0 起外框完全由零依赖 CSS 重做：以公开规格为参考的哑光金属中框、屏幕外侧的连续黑玻璃圈、独立侧键与镜头、对应系统状态栏和很淡的壁纸；不引入任何机壳图片或字体请求。它们不是截图，也不是共用一套壳换名字。**连接后手机屏幕直接嵌入真实本机 DSH 页面**，不是仿造的聊天首页。
 
-| 系统样本          | 型号与系统                                  | 屏幕公开规格                                  | 面板中的外观                                                                          |
-| ----------------- | ------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| iOS               | **iPhone 18 Pro Max · iOS 27**              | 6.9″ 超视网膜 XDR OLED、2868×1320、460 ppi    | 暖钛金属圆角中框、更小的灵动岛、9:41 时间/信号/Wi‑Fi/电池、冰蓝淡紫壁纸与细长 Home 条 |
-| Android / HyperOS | **小米 18 Pro Max · Android 17 · 澎湃OS 4** | 6.9″ LTPO、2624×1208、419 ppi                 | 蓝银金属中框、直屏、中置前摄挖孔、09:41/5G/信号/电池、暖橙到冰蓝壁纸与手势短条        |
-| HarmonyOS         | **华为 Mate 90 Pro Max · HarmonyOS 7.0**    | 6.9″ 双层 OLED 全彩灵珑屏、2848×1320、455 ppi | 玫瑰金/深棕中框、中置挖孔、09:41/5G/电量 86/粉色电池、玫红到青色壁纸与较长手势条      |
+| 系统样本          | 型号与系统                                  | 屏幕公开规格                                  | 面板中的外观                                                                                      |
+| ----------------- | ------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| iOS               | **iPhone 18 Pro Max · iOS 27**              | 6.9″ 超视网膜 XDR OLED、2868×1320、460 ppi    | 曜石黑铝金属圆角中框、96×28 灵动岛、9:41/信号条→Wi‑Fi→电池、雾蓝淡紫壁纸与细长手势条              |
+| Android / HyperOS | **小米 18 Pro Max · Android 17 · 澎湃OS 4** | 6.9″ LTPO、2624×1208、419 ppi                 | Cosmic Blue 蓝银微曲中框、直屏、12px 中置前摄挖孔、09:41/5G/信号条/电池、暖金到冷青壁纸与短手势条 |
+| HarmonyOS         | **华为 Mate 90 Pro Max · HarmonyOS 7.0**    | 6.9″ 双层 OLED 全彩灵珑屏、2848×1320、455 ppi | 玫瑰金/墨棕中框、四曲面边缘光、13px 中置挖孔、09:41/5G/信号条/电池、玫红到青色壁纸与较长手势条    |
 
-机壳底图是 600px 宽的透明底 WebP data URI（`assets/shell-iphone.webp` / `shell-xiaomi.webp` / `shell-mate.webp`，每张约 15–18KB）；内屏窗口几何从机壳量取，真实 UI 仍按设备逻辑视口 440×956、436×947、438×945 渲染，再统一 0.52 缩放放进右侧卡片。真实屏幕与机壳之间叠一圈 `.dra-phone-bezel` 黑色内边并加外轮廓描边（v0.14.14 起），这样连接态全是白色 iframe 内容时金属外框仍有连续轮廓，不会看起来缺边。三台高度接近，来回切换时手机不会跳动。机型标签只显示三台样本，下方元数据展示完整型号、系统版本与物理屏幕规格。
+逻辑视口仍为 440×956、436×947、438×945（约 2.17:1、约 2.17:1、约 2.16:1）；外框总边 11/9/10 逻辑 px（最外 5–6px 哑光金属 + 内层 4–5px 黑玻璃），外圆角 68/48/54 = 内圆角 57/39/44 + 总边，四边等宽同心。黑玻璃由屏幕元素的阴影画在边距内，只包住屏幕，不遮挡 iframe 内容。三台共用同一个舞台尺寸与 0.52 缩放，切换时预览卡不跳动；机型标签一行显示三台样本，下方元数据展示完整型号、系统版本与物理屏幕规格。
 
-> **能做到哪一层**：外壳是“AI 生图近似机壳（非品牌官方产品图）＋零依赖真实 UI 叠层”，屏幕内容是**本机真实 DSH 应用**。连接状态用同源 `<iframe src="/">` 按该机逻辑宽度（440/436/438px）加载本机 DSH；因此实际欢迎页、会话列表、输入框、插件弹窗和滚动都由 DSH 渲染，输入与点击操作的是本机同一 DSH 实例和真实会话。它不运行 iOS/Android/HarmonyOS 固件，也不是远端手机屏幕投屏；未开通时的登录表单仅用于预览填参。
+> **能做到哪一层**：外壳是零依赖纯 CSS 重绘的近似真机外观（非品牌官方产品图），屏幕内容是**本机真实 DSH 应用**。连接状态用同源 `<iframe src="/">` 按该机逻辑宽度（440/436/438px）加载本机 DSH；因此实际欢迎页、会话列表、输入框、插件弹窗和滚动都由 DSH 渲染，输入与点击操作的是本机同一 DSH 实例和真实会话。它不运行 iOS/Android/HarmonyOS 固件，也不是远端手机屏幕投屏；未开通时的登录表单仅用于预览填参。
 
 - **机型切换**：iPhone 18 Pro Max、小米 18 Pro Max、Mate 90 Pro Max 三个标签一行排列，点击即切到对应 OS 外壳与 iframe 逻辑视口；连接时三台都镜像同一个真实 DSH 页面。
 - **登录页**：用户名、密码是真实输入框，与左侧主表单双向同步；`type=password` 原生以圆点显示。点手机上的登录按钮：未填服务器时自动滚动并聚焦左侧「服务器地址」；填了服务器时按钮变成「开通并登录」，直接提交真实开通表单。配置有修改时显示「更新并登录」并走同一开通流程。
 - **开通中**：显示“正在建立安全通道”的进度画面，无虚假可点控件。
 - **已连接的真实页面**：`configured && tunnelAlive && 表单未修改` 时，手机屏幕卸载登录模拟并挂载 iframe `/`，加载期间显示加载遮罩；加载完成后的内容完全是本机 DSH。用户可以在 iframe 里用鼠标聚焦真实输入框、打字、点真实按钮；那里没有本地假消息、假回复或虚构绿色胶囊。首次使用或未配模型时出现 DSH 自己的引导弹窗，也属于真实页面。
-- **连接详情**：连接状态下外层浏览器地址栏是可聚焦的真实按钮（`aria-haspopup=dialog`、`aria-expanded`），点击打开底部抽屉并自动聚焦关闭按钮；显示手机入口、登录用户、访问方式，「打开真实入口」在新标签打开实际远程链接并关闭抽屉。按 `Escape` 或点关闭/遮罩可收起，焦点还原到地址栏按钮。账号、提示、菜单等交互都由 iframe 内真实 DSH 处理。
+- **连接详情**：连接状态下外层浏览器地址栏是可聚焦的真实按钮（`aria-haspopup=dialog`、`aria-expanded`），点击打开底部抽屉并自动聚焦关闭按钮；显示手机入口、登录用户、访问方式，「打开真实入口」在新标签打开实际远程链接并关闭抽屉。抽屉打开时 `Tab`/`Shift+Tab` 只在关闭按钮与真实入口之间循环；按 `Escape`、点关闭/遮罩或打开真实入口都会收起并把焦点还原到地址栏按钮。账号、提示、菜单等交互都由 iframe 内真实 DSH 处理。
 - **离线页**：点「重新检测连接」会真实调用宿主 `remote_status` 探活并刷新面板状态。
 - **鼠标/键盘反馈**：未开通的登录控件仍是真实 HTML `input/button`，与左侧表单同步；地址栏、机型标签可聚焦。连接后的真实输入框/按钮由 DSH 自己提供，实际 Chromium 已验证在 440×875 iframe 中加载 DSH、进入真实可编辑区域并接收键入。390px 面板宽度下切成单列，表单不横向溢出。
 
@@ -170,10 +170,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.14/dsh-remote-station-0.14.14.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-station 0.14.14`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.15.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -208,13 +208,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.14/dsh-remote-station-0.14.14.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.14.14/dsh-remote-station-0.14.14.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -224,7 +224,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.14.14
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.15.0
 ```
 
 ### 源码目录
@@ -236,7 +236,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm `latest` 与 GitHub Release 均已上线 `0.14.14`（OIDC provenance），可直接 `dsh plugin --profile web add dsh-remote-station@0.14.14`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm `latest` 与 GitHub Release 均已上线 `0.15.0`（OIDC provenance），可直接 `dsh plugin --profile web add dsh-remote-station@0.15.0`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
@@ -341,7 +341,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源），不覆盖其它 Linux 发行版或原生 Windows 服务器。
 - 专属面板依赖 DSH Client 与 `webServer` 服务；官方 Desktop 内部同样提供。没有浏览器的 profile 仍可使用对话工具。Desktop 只实测官方 `0.4.0-rc.1` Windows x64，社区第三方桌面壳不在兼容承诺内。
-- 手机预览是生图近似机壳（非品牌官方产品图）＋真实本机 DSH 页面镜像；没有运行真实 iOS/Android/HyperOS/HarmonyOS 固件，也不是远端手机屏幕投屏。未开通的登录表单是模拟预览；连接后的 iframe 内输入/按钮直接作用于本机真实 DSH 会话。外层「连接详情 → 打开真实入口」打开实际远程链接；未开通阶段与「重新检测连接」只做表单/只读探活。
+- 手机预览是高保真外观壳＋真实本机 DSH 页面镜像；没有运行真实 iOS/Android/HyperOS/HarmonyOS 固件，也不是远端手机屏幕投屏。未开通的登录表单是模拟预览；连接后的 iframe 内输入/按钮直接作用于本机真实 DSH 会话。外层「连接详情 → 打开真实入口」打开实际远程链接；未开通阶段与「重新检测连接」只做表单/只读探活。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile；不满足时仍需手工配置 `trustedHosts`。
 - 单机单服务器一组连接参数；轮换密码或用户名通过面板或 `remote_access_rotate`（必须新密码）完成。
 - 插件不在后台自动重签到期 cookie；插件不判断服务器所在地或域名备案状态。
@@ -350,7 +350,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 真实入口实测表明，慢主要发生在手机下载 DSH 的前端组件，而不是插件面板渲染：首屏 HTML 经 gzip 约几十 KB；两个合并插件 JS（包含本机已启用的全部 DSH/第三方插件）压缩后仍约 **7.1 MB + 6.1 MB**，经隧道首次传输可占几十秒，之后主应用才开始接管页面。普通空白等待会让手机看起来像卡死。
 
-- **小肥鱼品牌加载页**：v0.14 起，HTML 到达后立即显示内联 CSS 的「小肥鱼」、DSH 品牌标与“正在游向你”。当前仅以最早网络原版蓝发鲸鱼少女参考图重新生成，不输入旧挥手稿：一手抬到脸旁开心张开五指挥手、一手端白饭鲸鱼小碗，保留鲸鳍耳、蓝色鲸尾、白蓝女仆风与精致Q版画风；挥手五指经放大逐指核对；压成640×640约54KB WebP data URI内嵌；不下载图片、字体或脚本（v0.14.14 曾试过 8 帧动图版，真机验收后 v0.14.14 回退静态，加载页的“活”由 CSS 浮动/气泡/波浪承担）。`#root` 出现真实按钮/输入/弹窗并稳定360ms后自动淡出（仅加载占位文字不会提前撤掉加载页）；15秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像iframe自行移除；暗色与刘海安全区适配。开启系统“减弱动态效果”时只停浮动、气泡、波浪等装饰动效；加载条扫光属于功能性进度反馈，会以更缓的 linear 2.4s 继续移动，不会静止。参考与 CC BY-NC-SA4.0 条款见 `assets/ATTRIBUTION.md`。
+- **小肥鱼品牌加载页**：v0.14 起，HTML 到达后立即显示内联 CSS 的「小肥鱼」、DSH 品牌标与“正在游向你”。当前仅以最早网络原版蓝发鲸鱼少女参考图重新生成，不输入旧挥手稿：一手抬到脸旁开心张开五指挥手、一手端白饭鲸鱼小碗，保留鲸鳍耳、蓝色鲸尾、白蓝女仆风与精致Q版画风；挥手五指经放大逐指核对；压成640×640约54KB WebP data URI内嵌；不下载图片、字体或脚本（v0.15.0 曾试过 8 帧动图版，真机验收后 v0.15.0 回退静态，加载页的“活”由 CSS 浮动/气泡/波浪承担）。`#root` 出现真实按钮/输入/弹窗并稳定360ms后自动淡出（仅加载占位文字不会提前撤掉加载页）；15秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像iframe自行移除；暗色与刘海安全区适配。开启系统“减弱动态效果”时只停浮动、气泡、波浪等装饰动效；加载条扫光属于功能性进度反馈，会以更缓的 linear 2.4s 继续移动，不会静止。参考与 CC BY-NC-SA4.0 条款见 `assets/ATTRIBUTION.md`。
 - **SSH 隧道压缩**：新开的隧道使用 OpenSSH `-C`。Caddy 的 gzip 在反向隧道出口之后，因此隧道携带的是尚未压缩的原始 DSH JS；先压缩原始文本可减少本机上行到 VPS 的字节。已有隧道需重启 DSH（或断开后更新开通）才会换用新参数。
 - **Caddy 出口压缩**：站点 `encode zstd gzip`；支持 zstd 的现代手机优先拿到更小响应，其余浏览器按 Accept-Encoding 自动回退 gzip。已有服务器需要重新点一次「部署登录检测」或更新开通让新片段生效。
 - **浏览器缓存**：DSH 插件组合包带 `immutable` 长期缓存，同一手机回访通常不再走数 MB 下载；私有模式、清缓存、插件版本 rev 变化仍会重新下载。没域名的明文 HTTP 也更容易受运营商/浏览器策略影响，长期建议域名 HTTPS（同时获得 HTTP/2 多路复用）。
@@ -360,7 +360,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 | 现象                                            | 优先检查                                                                                                                                                    |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 左侧栏没有「远程访问」                          | 确认安装的是最新版（≥ `0.14.14`），重启 `dsh web` 后强制刷新页面；查看浏览器控制台是否有 Client 加载错误                                                    |
+| 左侧栏没有「远程访问」                          | 确认安装的是最新版（≥ `0.15.0`），重启 `dsh web` 后强制刷新页面；查看浏览器控制台是否有 Client 加载错误                                                     |
 | 面板打开后一直转圈或显示读不到状态              | 查看 Host 日志中 `/dsh-remote-access/state` 与 `webServer` 注册；确认 `/api` 可访问（403 时检查 `trustedHosts`）                                            |
 | `dsh`、`pnpm` 或 `npm` 提示禁止运行脚本         | 改用 `dsh.cmd`、`pnpm.cmd`、`npm.cmd`；或新开终端确认 PATH                                                                                                  |
 | 安装时提示 `incompatible-version`               | 核对 `dsh --version` 为 `^0.3.0-rc.4`、Node 为 `^24.22.3` 或 `>=26.13.1`                                                                                    |
