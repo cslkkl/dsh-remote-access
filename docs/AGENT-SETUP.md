@@ -11,7 +11,7 @@
 
 | 项目                                      | 谁提供                                   | 默认 / 获取方式                                                                                                                                                                                                                       |
 | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 插件包                                    | Agent 自行获取                           | 优先 GitHub [v0.15.0](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.15.0) tarball；npm latest 已上线 0.15.0，可用 `dsh plugin --profile web add dsh-remote-station@0.15.0`。不要安装已废弃的 npm 名 `dsh-remote-access` |
+| 插件包                                    | Agent 自行获取                           | 优先 GitHub [v0.15.1](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.15.1) tarball；npm latest 已上线 0.15.1，可用 `dsh plugin --profile web add dsh-remote-station@0.15.1`。不要安装已废弃的 npm 名 `dsh-remote-access` |
 | 本机 DSH Web 或官方 Desktop               | 客户已有；Agent 先检查                   | 本仓库是插件，不包含 DSH 本体。Web 需 Node `^24.22.3                                                                                                                                                                                  |     | >=26.13.1`；兼容 DSH `^0.3.0-rc.4 |     | ^0.4.0-rc.1` |
 | 本机 DSH profile                          | Agent 检查                               | Web 通常 `web`，官方 Desktop 为 `desktop`；目标 profile 需实际在客户电脑运行                                                                                                                                                          |
 | SSH 客户端                                | Agent 检查并尽量自行准备                 | 系统 `ssh` / `ssh-keygen`；Windows 可安装/启用 OpenSSH Client                                                                                                                                                                         |
@@ -37,7 +37,7 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz
 ```
 
 若官方 npm 已查到目标新版本，也可固定安装：
@@ -53,7 +53,7 @@ dsh plugin --profile web add dsh-remote-station@版本
 先启动一次应用初始化 `desktop` profile并完全退出；用随附 CLI（`<DESKTOP>` 为安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz
 ```
 
 重开 Desktop。侧栏应出现「远程访问」。新版本若要启用手机审计日志，可在面板点「部署登录检测」；新开通会自动部署。

@@ -170,10 +170,10 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 6. **安装插件并重启 DSH**：
 
    ```powershell
-   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
+   dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz
    ```
 
-   成功时输出包含 `+ dsh-remote-station 0.15.0`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
+   成功时输出包含 `+ dsh-remote-station 0.15.1`。若 PowerShell 提示禁止运行脚本，把命令里的 `dsh` 换成 `dsh.cmd`、`npm` 换成 `npm.cmd`。
 
 7. **首次启动 DSH Web**：
 
@@ -208,13 +208,13 @@ DSH 的 Host/Origin 栅栏只接受回环、监听地址与 `connection.trustedH
 提供预打包产物，不需要构建权限，也不需要 clone 源码：
 
 ```bash
-dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
+dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz
 ```
 
 **官方 DSH Desktop**：第一次先启动应用让它初始化 `%USERPROFILE%\.dsh\profiles\desktop`，完全退出后在应用内插件管理安装，或用 Desktop 随附的 `dsh.cmd`（把 `<DESKTOP>` 换成安装目录；已安装并加入 PATH 时直接用 `dsh`）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz
 ```
 
 桌面端必须用 `--profile desktop`；npm 全局 `dsh` 管理的是自己的 `web` profile，不会修改 Desktop 的托管 profile。Desktop 的 Host 回环端口是 OS 分配的随机值，Host 的 `webServer.getOrigin()` 会告知插件，隧道与状态自动使用本次实际端口，面板 API 的 `state.runtime` 返回 `{kind:"desktop",origin,localPort}`。
@@ -224,7 +224,7 @@ dsh plugin --profile web add https://github.com/cslkkl/dsh-remote-access/release
 需要本机已有 `git`，适合想跟随标签升级的用户：
 
 ```bash
-dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.15.0
+dsh plugin --profile web add github:cslkkl/dsh-remote-access#v0.15.1
 ```
 
 ### 源码目录
@@ -236,7 +236,7 @@ dsh plugin --profile web add ./dsh-remote-access
 
 Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `desktop` profile 并完全退出后重开应用。Client 清单在服务端启动时计算。面板入口不需要新会话；若继续使用对话工具，已有会话的工具表未必刷新，新开一个对话即可看到 `remote_access_*`。
 
-> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm `latest` 与 GitHub Release 均已上线 `0.15.0`（OIDC provenance），可直接 `dsh plugin --profile web add dsh-remote-station@0.15.0`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
+> **名称提醒**：从 0.12.0 起本插件的包名是 `dsh-remote-station`。源码仓库仍为 `cslkkl/dsh-remote-access`；旧 npm 名 `dsh-remote-access` 是另一个项目（修改 webserver 监听地址），不要安装旧名。官方 npm `latest` 与 GitHub Release 均已上线 `0.15.1`（OIDC provenance），可直接 `dsh plugin --profile web add dsh-remote-station@0.15.1`。升级包名后须重启 DSH；原有 `$DSH_HOME/dsh-remote-access` 状态、`/dsh-remote-access/*` API、`remote_access_*` 工具与 Caddy 片段路径保留以兼容既有部署。
 
 ## 宿主信任配置
 
@@ -350,28 +350,42 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 
 真实入口实测表明，慢主要发生在手机下载 DSH 的前端组件，而不是插件面板渲染：首屏 HTML 经 gzip 约几十 KB；两个合并插件 JS（包含本机已启用的全部 DSH/第三方插件）压缩后仍约 **7.1 MB + 6.1 MB**，经隧道首次传输可占几十秒，之后主应用才开始接管页面。普通空白等待会让手机看起来像卡死。
 
-- **小肥鱼品牌加载页**：v0.14 起，HTML 到达后立即显示内联 CSS 的「小肥鱼」、DSH 品牌标与“正在游向你”。当前仅以最早网络原版蓝发鲸鱼少女参考图重新生成，不输入旧挥手稿：一手抬到脸旁开心张开五指挥手、一手端白饭鲸鱼小碗，保留鲸鳍耳、蓝色鲸尾、白蓝女仆风与精致Q版画风；挥手五指经放大逐指核对；压成640×640约54KB WebP data URI内嵌；不下载图片、字体或脚本（v0.15.0 曾试过 8 帧动图版，真机验收后 v0.15.0 回退静态，加载页的“活”由 CSS 浮动/气泡/波浪承担）。`#root` 出现真实按钮/输入/弹窗并稳定360ms后自动淡出（仅加载占位文字不会提前撤掉加载页）；15秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像iframe自行移除；暗色与刘海安全区适配。开启系统“减弱动态效果”时只停浮动、气泡、波浪等装饰动效；加载条扫光属于功能性进度反馈，会以更缓的 linear 2.4s 继续移动，不会静止。参考与 CC BY-NC-SA4.0 条款见 `assets/ATTRIBUTION.md`。
+- **小肥鱼品牌加载页**：v0.14 起，HTML 到达后立即显示内联 CSS 的「小肥鱼」、DSH 品牌标与“正在游向你”。当前仅以最早网络原版蓝发鲸鱼少女参考图重新生成，不输入旧挥手稿：一手抬到脸旁开心张开五指挥手、一手端白饭鲸鱼小碗，保留鲸鳍耳、蓝色鲸尾、白蓝女仆风与精致Q版画风；挥手五指经放大逐指核对；压成640×640约54KB WebP data URI内嵌；不下载图片、字体或脚本（v0.14.10 曾试过 8 帧动图版，真机验收后 v0.14.11 回退静态，加载页的“活”由 CSS 浮动/气泡/波浪承担）。`#root` 出现真实按钮/输入/弹窗并稳定360ms后自动淡出（仅加载占位文字不会提前撤掉加载页）；15秒后追加慢网说明。只在顶层窄屏显示，宽屏和连接态真实镜像iframe自行移除；暗色与刘海安全区适配。开启系统“减弱动态效果”时只停浮动、气泡、波浪等装饰动效；加载条扫光属于功能性进度反馈，会以更缓的 linear 2.4s 继续移动，不会静止。参考与 CC BY-NC-SA4.0 条款见 `assets/ATTRIBUTION.md`。
 - **SSH 隧道压缩**：新开的隧道使用 OpenSSH `-C`。Caddy 的 gzip 在反向隧道出口之后，因此隧道携带的是尚未压缩的原始 DSH JS；先压缩原始文本可减少本机上行到 VPS 的字节。已有隧道需重启 DSH（或断开后更新开通）才会换用新参数。
 - **Caddy 出口压缩**：站点 `encode zstd gzip`；支持 zstd 的现代手机优先拿到更小响应，其余浏览器按 Accept-Encoding 自动回退 gzip。已有服务器需要重新点一次「部署登录检测」或更新开通让新片段生效。
 - **浏览器缓存**：DSH 插件组合包带 `immutable` 长期缓存，同一手机回访通常不再走数 MB 下载；私有模式、清缓存、插件版本 rev 变化仍会重新下载。没域名的明文 HTTP 也更容易受运营商/浏览器策略影响，长期建议域名 HTTPS（同时获得 HTTP/2 多路复用）。
 - **仍未消除的上限**：这条链路是“你的电脑上行 → SSH 隧道 → 手机网络”，首次冷加载仍取决于两端带宽与本机已启用插件数量。给手机更快的上行/Wi‑Fi、减少不必要插件或配置 HTTPS 都能缩短等待；加载页改善感知与品牌，不会把 13 MB 压缩包变成零字节。
 
+## 旧手机内核的文件与 PDF 预览兼容
+
+部分华为手机的 ArkWeb 内核落后于新版 Chrome：DSH 整页能打开，但工作区文本预览提示「文件资源服务不可用」，PDF 预览报 `getOrInsertComputed is not a function`。原因有两类：PDF 预览依赖的新标准 API 缺失，以及 `dsh-resource:` 这类非特殊 scheme 在旧内核上解析不出 `hostname`。
+
+自 v0.15.1 起，插件在 Client 最顶部、模块注册之前带了一层特性探测兼容代码：
+
+- **只补缺失，不覆盖原生**：`Map`/`WeakMap.getOrInsert*`、`Math.sumPrecise`、`RegExp.escape`、`Promise.try`/`withResolvers`、`Array.prototype.toReversed`、`AbortSignal.any`、`Uint8Array` 的 base64/hex 编解码，逐个检查存在性；现代浏览器保持原生实现，内核升级后自动退回。
+- **只修 `dsh-resource:` 的空 hostname**：仅当探测到该 scheme 的 `hostname` 为空时修正此 getter；`https:`、其他自定义 scheme、`mailto:` 等无主机 URL 均不动。
+- **PDF 的 blob module Worker**：PDF 在独立 module Worker 中渲染，主线程补丁进不去；只有确实补过 API 时，才对 `blob:` + `{type:'module'}` 的 Worker 包装一层，读取原源码并前置同一份可序列化兼容代码，再交回原生 Worker。读取失败、空源码或异常一律回退原 Worker；classic Worker、同源 Worker 不碰。
+- **不改宿主**：全部在插件自己的 Client 内完成，不替换 DSH 源码、不注入页面脚本。
+
+**适用范围**：只处理“DSH 主页面已经能打开，仅工作区文本或 PDF 预览失败”的旧手机内核。整页白屏、脚本语法不支持或 Worker 本身不可用属于内核过旧，请升级手机系统 WebView / 换用现代浏览器。更新插件后重启 `dsh web` 并刷新页面即可生效，无需新增配置。隔离 Chromium 的旧内核模拟（缺 13 个 API、`dsh-resource` 空 hostname）已验证文本与 PDF 恢复渲染、Worker 收到前置兼容层的新 blob；实体华为 ArkWeb 真机仍建议在对应手机上各点一次文本与 PDF 预览确认。
+
 ## 故障排查
 
-| 现象                                            | 优先检查                                                                                                                                                    |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 左侧栏没有「远程访问」                          | 确认安装的是最新版（≥ `0.15.0`），重启 `dsh web` 后强制刷新页面；查看浏览器控制台是否有 Client 加载错误                                                     |
-| 面板打开后一直转圈或显示读不到状态              | 查看 Host 日志中 `/dsh-remote-access/state` 与 `webServer` 注册；确认 `/api` 可访问（403 时检查 `trustedHosts`）                                            |
-| `dsh`、`pnpm` 或 `npm` 提示禁止运行脚本         | 改用 `dsh.cmd`、`pnpm.cmd`、`npm.cmd`；或新开终端确认 PATH                                                                                                  |
-| 安装时提示 `incompatible-version`               | 核对 `dsh --version` 为 `^0.3.0-rc.4`、Node 为 `^24.22.3` 或 `>=26.13.1`                                                                                    |
-| 开通失败在 SSH / 哈希步骤                       | 重跑 `ssh -o BatchMode=yes ... root@YOUR_VPS_IP "echo SSH_OK"`；确认 root 公钥登录与服务器出网正常                                                          |
-| 开通成功但「宿主信任入口」显示待加入            | 面板点「加入信任列表」；看提示是否 configEditor 不可用或被 home patch 覆盖，按[宿主信任配置](#宿主信任配置)手写后重启                                       |
-| 新会话没有 `remote_access_*` 工具               | 安装后重启 `dsh web` 并新开对话；确认插件加载日志与 profile 选择。面板本身不依赖 agent 工具                                                                 |
-| 页面能打开但 `/api` 403、手机停在加载或空白     | `connection.trustedHosts` 是否包含实际访问的 IP/域名，修改后是否重启                                                                                        |
-| 页面打不开、连接超时                            | 服务器安全组是否放行 `80`（HTTPS 放行 `443`）；Caddy 是否运行；本机网络或代理是否干扰移动网络                                                               |
-| 面板虚拟手机显示暂时离线                        | 隧道进程未运行：在电脑上启动 `dsh web`，点面板「检测连接」或稍等自动重连                                                                                    |
-| 重启 DSH 后手机入口未恢复、状态显示自启动已关闭 | 在面板顶部打开「随 DSH 启动自动连接」开关，开启会立即恢复；或点更新重新开通当前会话，开关仍保持关闭到下次启动                                               |
-| DSH 意外退出后没有自动重启                      | 确认「DSH 退出后自动重启」开启且守护运行中；正常 Ctrl+C 退出按设计不重启；查看 `supervisor.json` 的 `lastError` / `nextRestartAt`，快速崩溃会退避最长 60 秒 |
-| 手机以前能用，现在跳到登录或 401                | cookie 默认 30 天到期，在面板重新「更新并重新开通」；或密码已用「更换密码」修改，用新密码登录                                                               |
-| 自动生成的密码没保存                            | 在面板「更换密码」设置新的 `password`（至少 8 位、与旧密码不同），或让 agent 调用 `remote_access_rotate`                                                    |
-| 域名 HTTPS 申请证书失败                         | 域名 A 记录、80/443 公网可达、ACME 出网、机房备案策略；先用 IP + HTTP 验证链路                                                                              |
+| 现象                                                                                                        | 优先检查                                                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 左侧栏没有「远程访问」                                                                                      | 确认安装的是最新版（≥ `0.15.1`），重启 `dsh web` 后强制刷新页面；查看浏览器控制台是否有 Client 加载错误                                                                                                              |
+| 旧华为手机能打开 DSH，但文本预览提示「文件资源服务不可用」或 PDF 报 `getOrInsertComputed is not a function` | 升级插件到 ≥ `0.15.1`，重启 `dsh web` 后刷新页面；兼容层会自动补齐缺失 API、修 `dsh-resource:` hostname 并包装 PDF 的 blob module Worker。若整页白屏或仍失败，升级手机系统 WebView / 换 Chrome，并记录控制台首条错误 |
+| 面板打开后一直转圈或显示读不到状态                                                                          | 查看 Host 日志中 `/dsh-remote-access/state` 与 `webServer` 注册；确认 `/api` 可访问（403 时检查 `trustedHosts`）                                                                                                     |
+| `dsh`、`pnpm` 或 `npm` 提示禁止运行脚本                                                                     | 改用 `dsh.cmd`、`pnpm.cmd`、`npm.cmd`；或新开终端确认 PATH                                                                                                                                                           |
+| 安装时提示 `incompatible-version`                                                                           | 核对 `dsh --version` 为 `^0.3.0-rc.4`、Node 为 `^24.22.3` 或 `>=26.13.1`                                                                                                                                             |
+| 开通失败在 SSH / 哈希步骤                                                                                   | 重跑 `ssh -o BatchMode=yes ... root@YOUR_VPS_IP "echo SSH_OK"`；确认 root 公钥登录与服务器出网正常                                                                                                                   |
+| 开通成功但「宿主信任入口」显示待加入                                                                        | 面板点「加入信任列表」；看提示是否 configEditor 不可用或被 home patch 覆盖，按[宿主信任配置](#宿主信任配置)手写后重启                                                                                                |
+| 新会话没有 `remote_access_*` 工具                                                                           | 安装后重启 `dsh web` 并新开对话；确认插件加载日志与 profile 选择。面板本身不依赖 agent 工具                                                                                                                          |
+| 页面能打开但 `/api` 403、手机停在加载或空白                                                                 | `connection.trustedHosts` 是否包含实际访问的 IP/域名，修改后是否重启                                                                                                                                                 |
+| 页面打不开、连接超时                                                                                        | 服务器安全组是否放行 `80`（HTTPS 放行 `443`）；Caddy 是否运行；本机网络或代理是否干扰移动网络                                                                                                                        |
+| 面板虚拟手机显示暂时离线                                                                                    | 隧道进程未运行：在电脑上启动 `dsh web`，点面板「检测连接」或稍等自动重连                                                                                                                                             |
+| 重启 DSH 后手机入口未恢复、状态显示自启动已关闭                                                             | 在面板顶部打开「随 DSH 启动自动连接」开关，开启会立即恢复；或点更新重新开通当前会话，开关仍保持关闭到下次启动                                                                                                        |
+| DSH 意外退出后没有自动重启                                                                                  | 确认「DSH 退出后自动重启」开启且守护运行中；正常 Ctrl+C 退出按设计不重启；查看 `supervisor.json` 的 `lastError` / `nextRestartAt`，快速崩溃会退避最长 60 秒                                                          |
+| 手机以前能用，现在跳到登录或 401                                                                            | cookie 默认 30 天到期，在面板重新「更新并重新开通」；或密码已用「更换密码」修改，用新密码登录                                                                                                                        |
+| 自动生成的密码没保存                                                                                        | 在面板「更换密码」设置新的 `password`（至少 8 位、与旧密码不同），或让 agent 调用 `remote_access_rotate`                                                                                                             |
+| 域名 HTTPS 申请证书失败                                                                                     | 域名 A 记录、80/443 公网可达、ACME 出网、机房备案策略；先用 IP + HTTP 验证链路                                                                                                                                       |

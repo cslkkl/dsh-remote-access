@@ -38,6 +38,7 @@
 - **Web 与 Desktop 同一面板** — 原生 DSH React 界面，继承主题与侧栏；在 Web `0.3.0-rc.4` 和官方 Desktop `0.4.0-rc.1` 实测。Desktop 随机回环端口自动跟随。
 - **配置自己查，异常才出声** — 找 OpenSSH、密钥指纹并回填路径；只读预检 VPS、root、Caddy 与隧道。正常时界面只有一行就绪，不铺技术面板。
 - **不是假手机** — 三款 2026 旗舰外观由纯 CSS 重做（无图片 / 无字体请求）：哑光金属中框、连续黑玻璃内圈、独立侧键与镜头、对应系统状态栏；连接后屏幕内加载**本机真实 DSH iframe**，欢迎页、会话、输入框与弹窗都是真的，鼠标可输入可点击。
+- **旧手机内核也能看文件与 PDF** — 自带特性探测兼容层：旧华为 ArkWeb 等内核缺少 PDF 预览依赖的新标准 API 时按需补齐，`dsh-resource:` 解析不出 hostname 时只修这一种 scheme，PDF 的 blob module Worker 自动前置同一份补丁。现代浏览器不覆盖任何原生实现，不改 DSH 宿主。
 - **一次开通，日常只管用** — 自动生成强密码、bcrypt、Caddy 片段校验与回滚、反向 SSH、宿主信任。可检测、断开、换密；面板顶部可一键开关「随 DSH 启动自动连接」（默认开启），也可在意外退出后自动拉起 DSH。
 - **克制的安全审计** — 每台设备一行摘要，新设备只提示一次；可信/忘记与保留期齐全。401 公网扫描默认折叠为中性「已被密码拦截」，需要时展开，不拿无关噪声吓人。
 - **为手机首屏做的细节** — SSH 隧道先压缩原始页面与 JS，Caddy 出口优先 zstd、保留 gzip；零请求的小肥鱼加载页陪到大包下载完、真实控件稳定渲染才退场。
@@ -68,17 +69,17 @@
 ### DSH Web
 
 ```bash
-dsh plugin --profile web add dsh-remote-station@0.15.0
+dsh plugin --profile web add dsh-remote-station@0.15.1
 ```
 
-官方 npm `latest` 与 GitHub [v0.15.0](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.15.0) 均已上线；npm 包带 GitHub Actions OIDC 发布的 provenance。不固定版本可省略 `@0.15.0`；也可用 [Release tarball](https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz) 或 Git 标签 `github:cslkkl/dsh-remote-access#v0.15.0`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
+官方 npm `latest` 与 GitHub [v0.15.1](https://github.com/cslkkl/dsh-remote-access/releases/tag/v0.15.1) 均已上线；npm 包带 GitHub Actions OIDC 发布的 provenance。不固定版本可省略 `@0.15.1`；也可用 [Release tarball](https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz) 或 Git 标签 `github:cslkkl/dsh-remote-access#v0.15.1`。安装后重启 `dsh web` 并刷新，打开左侧 **远程访问**。
 
 ### 官方 DSH Desktop
 
 先启动一次应用初始化 `desktop` profile 并完全退出；用应用内插件管理安装，或调用 Desktop 随附 CLI（`<DESKTOP>` 换成安装目录）：
 
 ```powershell
-& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.0/dsh-remote-station-0.15.0.tgz
+& "<DESKTOP>\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add https://github.com/cslkkl/dsh-remote-access/releases/download/v0.15.1/dsh-remote-station-0.15.1.tgz
 ```
 
 重开 Desktop，左侧同样出现 **远程访问**。
@@ -100,7 +101,7 @@ dsh plugin --profile web add dsh-remote-station@0.15.0
 
 - **密码是主认证，HTTPS 是主通道。** 手机丢失或发现陌生已登录设备，立即换密；旧密码、cookie 与全部已登录设备一起失效。无域名时的 HTTP 是明文传输，只适合可信网络验证，公网长期使用请配域名 HTTPS。
 - **可信设备只是本地提醒分类。** 当前没有独立设备令牌或单设备踢下线；公网扫描的 401 已被 Caddy 拒绝，默认折叠显示，不自动限速/封禁。强且唯一的随机密码＋HTTPS 才是主防线。
-- **界面与能力的边界。** 三种手机是“高保真外观壳＋真实本机 DSH 页面镜像”，不运行真实手机固件，也不是远端手机屏幕投屏；未开通登录表单仅模拟预览。守护进程不是 OS 服务。
+- **界面与能力的边界。** 三种手机是“高保真外观壳＋真实本机 DSH 页面镜像”，不运行真实手机固件，也不是远端手机屏幕投屏；未开通登录表单仅模拟预览。守护进程不是 OS 服务。旧手机内核兼容只覆盖“DSH 整页已能打开、工作区文本或 PDF 预览失败”的情况；整页白屏、脚本语法错误或 Worker 不可用不在兼容层范围，需升级系统 WebView 或换现代浏览器。
 - **素材许可。** 小肥鱼由网络原版参考图经生图 MCP 重新生成，挥手五指已核对；参考仓库声明 **CC BY-NC-SA 4.0**，详见 [美术来源与许可](assets/ATTRIBUTION.md)。代码 MIT 不覆盖该美术，商业发行前请评估授权或替换素材。
 
 完整部署、排障与维护见[使用指南](docs/GUIDE.md)；模块契约与设计理由见[架构说明](docs/ARCHITECTURE.md)。
