@@ -239,10 +239,14 @@ check('部署脚本以 base64 传片段与主配置，并带校验回滚', () =>
   assert.equal(Buffer.from(carriers[0], 'base64').toString('utf8'), snippet)
   assert.deepEqual([...new Set(carriers.slice(1))], [Buffer.from(mainfile, 'utf8').toString('base64')])
   assert.ok(provision.includes('rollback_config'))
-  assert.ok(provision.includes('dsh-remote-access-validate.log'))
+  // validate 输出用 mktemp（0600），不再落 /tmp 固定文件。
+  assert.ok(provision.includes('VLOG=$(mktemp)'))
+  assert.ok(!provision.includes('dsh-remote-access-validate.log'))
   assert.ok(provision.includes('touch "$LOG"'))
   assert.ok(provision.includes('chown caddy:caddy "$LOG"'))
   assert.ok(provision.includes('chmod 600 "$LOG"'))
+  assert.ok(provision.includes('chmod 600 "$SNIPPET"'))
+  assert.ok(provision.includes('chmod 700 /etc/caddy/.dsh-remote-access-backup'))
   assert.ok(provision.includes('Caddy 重载后未稳定运行'))
   assert.ok(provision.includes('systemctl reset-failed caddy'))
 })
@@ -430,6 +434,53 @@ check('随 DSH 启动自动连接开关固定在面板顶部，默认开启且�
   assert.ok(currentCard.includes('hidden: !showRuntime'))
   assert.ok(!currentCard.includes("t('autostart.label')"))
   assert.ok(!currentCard.includes('onAutoStart'))
+})
+
+check('P1 安全加固：Caddy 片段权限/Secure cookie/mktemp、主机白名单、rotate 旧密校验、开关与操作互斥', () => {
+  const caddy = readFileSync(join(root, 'lib/caddy.js'), 'utf8')
+  const config = readFileSync(join(root, 'lib/config.js'), 'utf8')
+  const index = readFileSync(join(root, 'lib/index.js'), 'utf8')
+  const state = readFileSync(join(root, 'lib/state.js'), 'utf8')
+  const supervisor = readFileSync(join(root, 'lib/supervisor.js'), 'utf8')
+  const client = readFileSync(join(root, 'lib/client/index.js'), 'utf8')
+  // 片段与备份 600、备份目录 700、只留 10 份、validate 用 mktemp。
+  assert.ok(caddy.includes('chmod 600 "$SNIPPET"'))
+  assert.ok(caddy.includes('chown caddy:caddy "$SNIPPET"'))
+  assert.ok(caddy.includes('chmod 700 /etc/caddy/.dsh-remote-access-backup'))
+  assert.ok(caddy.includes('chmod 600 "$BACKUP_MAIN" "$BACKUP_SNIPPET"'))
+  assert.ok(caddy.includes('tail -n +11'))
+  assert.ok(caddy.includes('VLOG=$(mktemp)'))
+  assert.ok(!caddy.includes('/tmp/dsh-remote-access-validate.log'))
+  assert.ok(!caddy.includes('chown -R caddy:caddy /srv'))
+  // https 时 dshgate cookie 带 Secure（两处：密码模式与旧密钥模式）。
+  assert.equal((caddy.match(/SameSite=Lax\$\{scheme === 'https' \? '; Secure' : ''\}/gu) || []).length, 2)
+  // 主机/用户白名单。
+  assert.ok(config.includes('export function isSafeHost'))
+  assert.ok(config.includes('export function isSafeSshUser'))
+  assert.ok(index.includes('if (!isSafeHost(effective.vpsHost))'))
+  assert.ok(index.includes("if (effective.domain !== '' && !isSafeHost(effective.domain))"))
+  assert.ok(index.includes('if (!isSafeSshUser(effective.sshUser))'))
+  // rotate 服务器端校验新旧密码不同（fail-open）。
+  assert.ok(index.includes('async function passwordDiffersFromOld'))
+  assert.ok(index.includes("differs === 'same'"))
+  // 状态原子写 + 敏感权限；写操作互斥；magpie error 兜底；守护双启动让位。
+  assert.ok(state.includes('mode: 0o600'))
+  assert.ok(state.includes('await rename(temp, target)'))
+  assert.ok(index.includes('const withOpLock = (fn) => {'))
+  assert.ok(index.includes("for (const name of ['remote_access_setup', 'remote_access_rotate'])"))
+  assert.ok(
+    index.includes('const setAutoStart = (enabled) =>\n    withOpLock(async () => {') ||
+      index.includes('withOpLock(async () => {'),
+  )
+  assert.ok(index.includes("child.on('error', () => {})"))
+  assert.ok(supervisor.includes('let ensureChain = Promise.resolve()'))
+  assert.ok(supervisor.includes('info.pid !== guard.pid'))
+  // 前端：失败保留表单、部分成功仍交付密码、对比度、审计竞态序号。
+  assert.ok(client.includes('applySnapshot(body, body.ok === true)'))
+  assert.ok(client.includes("'notice.setupPartial.title'"))
+  assert.ok(client.includes('auditSeqRef.current += 1'))
+  assert.ok(client.includes('.dra-startup-toggle.is-on{color:var(--dsw-alias-label-primary)'))
+  assert.ok(client.includes('.dra-startup-toggle.is-on>svg{color:var(--dsw-alias-state-success-primary)}'))
 })
 
 check('面板 API 的 authority 与 trustedHosts 匹配遵循宿主规则', () => {
@@ -687,9 +738,10 @@ check('Caddy 访问日志聚合登录设备、忽略 401 并保留人工可信�
   )
   const merged = audit.mergeDeviceObservations({}, observations, now)
   merged.devices[phone.id].trusted = true
-  const again = audit.mergeDeviceObservations(merged.devices, observations, now + 1000)
+  // 传行指纹 FIFO 重读同一窗口：计数不翻倍，trusted 保留。
+  const again = audit.mergeDeviceObservations(merged.devices, observations, now + 1000, merged.seenLines)
   assert.equal(again.devices[phone.id].trusted, true)
-  assert.equal(again.devices[phone.id].requests, 4)
+  assert.equal(again.devices[phone.id].requests, 2)
   const summary = audit.summarizeDevices(again, now + 1000)
   assert.equal(summary.total, 2)
   assert.equal(summary.unknownCount, 1)
@@ -700,7 +752,7 @@ check('Caddy 访问日志聚合登录设备、忽略 401 并保留人工可信�
   const failureObs = audit.parseCaddyAuthFailures(failuresText, now)
   assert.equal(failureObs.length, 1)
   assert.equal(failureObs[0].attempts, 6)
-  const failures = audit.mergeFailureObservations({}, failureObs)
+  const failures = audit.mergeFailureObservations({}, failureObs, again.seenLines).failures
   const withFailures = audit.summarizeDevices({ devices: again.devices, failures }, now + 1000)
   assert.equal(withFailures.failedAttempts, 6)
   assert.equal(withFailures.suspiciousFailures, 1)

@@ -72,7 +72,7 @@ test('失败尝试聚合与高频标记独立于设备名单', () => {
   const observations = parseCaddyAuthFailures(text, NOW)
   assert.equal(observations.length, 1)
   assert.equal(observations[0].attempts, 6)
-  const failures = mergeFailureObservations({}, observations)
+  const failures = mergeFailureObservations({}, observations).failures
   const summary = summarizeDevices({ devices: {}, failures }, NOW)
   assert.equal(summary.total, 0)
   assert.equal(summary.failedAttempts, 6)
@@ -94,7 +94,7 @@ test('按保留期和数量上限自动清理', () => {
   const observations = parseCaddyAccessLog(entry(NOW / 1000 - 10, 200, '203.0.113.30', androidUa), NOW)
   const merged = mergeDeviceObservations({}, observations, NOW)
   const failureObs = parseCaddyAuthFailures(entry(NOW / 1000 - 10, 401, '203.0.113.9', 'Bad-Bot'), NOW)
-  const failures = mergeFailureObservations({}, failureObs)
+  const failures = mergeFailureObservations({}, failureObs, merged.seenLines).failures
   const pruned = pruneAuditStore(
     {
       devices: {
@@ -105,6 +105,7 @@ test('按保留期和数量上限自动清理', () => {
         expired: { lastSeen: new Date(NOW - 8 * 86_400_000).toISOString(), attempts: 3 },
         ...failures,
       },
+      seenLines: merged.seenLines,
     },
     NOW,
   )
@@ -131,9 +132,39 @@ test('同一 IP 的 Safari 版本/桌面模式 UA 变化合并，仍区分不同
   const first = parseCaddyAccessLog(entry(NOW / 1000, 200, ip, ios27), NOW + 1000)
   const second = parseCaddyAccessLog(entry(NOW / 1000 + 5, 200, ip, ios18DesktopMode), NOW + 6000)
   const started = mergeDeviceObservations({}, first, NOW + 1000)
-  const merged = mergeDeviceObservations(started.devices, second, NOW + 6000)
+  const merged = mergeDeviceObservations(started.devices, second, NOW + 6000, started.seenLines)
   assert.equal(Object.keys(merged.devices).length, 1)
   assert.equal(merged.devices[phoneId].requests, 2)
+})
+
+test('重复读取同一窗口日志不再翻倍计数，新行继续累加', () => {
+  const ip = '203.0.113.30'
+  const text = [
+    entry(NOW / 1000 - 30, 200, ip, androidUa, '/'),
+    entry(NOW / 1000 - 20, 200, ip, androidUa, '/app.js'),
+  ].join('\n')
+  const observations = parseCaddyAccessLog(text, NOW)
+  const id = observations[0].id
+  const first = mergeDeviceObservations({}, observations, NOW)
+  assert.equal(first.devices[id].requests, 2)
+  // 20 秒后重读同一 tail 窗口：行指纹全部已见，计数与 lastSeen 都不动。
+  const again = mergeDeviceObservations(first.devices, observations, NOW + 20_000, first.seenLines)
+  assert.equal(again.devices[id].requests, 2)
+  assert.equal(again.devices[id].lastSeen, first.devices[id].lastSeen)
+  // 新行照常累加。
+  const fresh = parseCaddyAccessLog(entry(NOW / 1000 + 10, 200, ip, androidUa, '/new'), NOW + 40_000)
+  const third = mergeDeviceObservations(again.devices, fresh, NOW + 40_000, again.seenLines)
+  assert.equal(third.devices[id].requests, 3)
+  // 设备与失败共享同一 FIFO：同一行不会既进 requests 又进 attempts，重复读失败也不翻倍。
+  const failText = [
+    entry(NOW / 1000 - 5, 401, '203.0.113.9', 'Bad-Bot'),
+    entry(NOW / 1000 - 4, 401, '203.0.113.9', 'Bad-Bot', '/login'),
+  ].join('\n')
+  const failObs = parseCaddyAuthFailures(failText, NOW)
+  const f1 = mergeFailureObservations({}, failObs, third.seenLines)
+  assert.equal(Object.values(f1.failures)[0].attempts, 2)
+  const f2 = mergeFailureObservations(f1.failures, failObs, f1.seenLines)
+  assert.equal(Object.values(f2.failures)[0].attempts, 2)
 })
 
 test('旧版按完整 UA 拆出的多条设备自动归并，保留累计请求、最早时间和可信标记', () => {
