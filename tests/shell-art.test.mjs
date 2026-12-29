@@ -33,6 +33,12 @@ test('三机机壳采用生图叠层并保留真实逻辑视口', () => {
   assert.ok(client.includes('const SHELL_ART = {'))
   assert.ok(client.includes('.dra-phone-shell{position:absolute;inset:0;'))
   assert.ok(client.includes('.dra-phone-frame.has-shell{background:none;'))
+  assert.ok(
+    client.includes(
+      '.dra-phone-bezel{position:absolute;z-index:3;pointer-events:none;border:3px solid #05070b;',
+    ),
+  )
+  assert.ok(client.includes("className: 'dra-phone-bezel'"))
   // 生图内屏几何：外框/视口仍按设备逻辑尺寸，屏幕偏移来自机壳量取。
   assert.ok(
     client.includes("shell: { image: 'iphone', outerW: 468, outerH: 975, screenLeft: 14, screenTop: 11 }"),
