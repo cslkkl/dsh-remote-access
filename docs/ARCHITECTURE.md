@@ -155,7 +155,7 @@ Caddy（服务器 :80 或 :443）
 - 只支持 Debian/Ubuntu 系服务器（`apt-get` + Caddy 官方源）。
 - 专属面板只在带 DSH Web Client 的 profile 显示；无浏览器 profile 仍用 agent 工具。
 - 三系统外观壳是纯 CSS 重绘示意（基于公开规格，不代表品牌官方产品图），不是真实 iOS/Android/HarmonyOS 固件，也不是远端手机屏幕投屏；v0.14.13/14 曾尝试生图机壳与黑边遮罩，因白底内容下观感断裂已在 v0.15.0 全部移除并回归纯 CSS。未开通的登录表单是预览模拟，连接后 iframe 加载的是本机真实 DSH 页面，输入/按钮操作真实本机会话。若 iframe 加载被宿主环境阻止或空白，外层地址栏仍可打开连接详情进入真实远程入口；官方 Desktop 的 iframe 实机回归仍待补。
-- 旧内核兼容层只覆盖“DSH 主页面已能打开、仅工作区文本/PDF 预览失败”的旧手机浏览器；整页白屏、脚本语法不支持或 Worker 本身不可用不在范围内。验证来自 Node VM 语义测试与隔离 Chromium 的旧内核模拟（删 13 个 API、模拟空 `dsh-resource` hostname、核对传进 Worker 的是前置兼容层后的新 blob）；实体华为 ArkWeb 真机尚待用户实机确认。
+- 旧内核兼容层只覆盖“DSH 主页面已能打开、仅工作区文本/PDF 预览失败”的旧手机浏览器；整页白屏、脚本语法不支持或 Worker 本身不可用不在范围内。验证来自 Node VM 语义测试与隔离 Chromium 的旧内核模拟（删 13 个 API、模拟空 `dsh-resource` hostname、核对传进 Worker 的是前置兼容层后的新 blob）；2026-12-30 已获用户实体华为 ArkWeb 真机确认修复生效。
 - 自动写入宿主信任列表依赖 `configEditor` 与未被更高层 patch 覆盖的 profile。
 - 进程守护已实测 Windows 的 Node CLI `dsh web`（DSH `0.3.0-rc.4`）与官方 Desktop `0.4.0-rc.1`（Electron 44.11.5 / Node 24.22.3）；Desktop 重启使用同 exe 默认参数并继承 `DSH_HOME`/环境，真实窗口恢复。Linux/macOS Desktop、社区第三方 Electron 壳、OS 开机守护或任意崩溃堆栈修复不在本轮验证范围。Web 隐藏后台重启的令牌输出被忽略，本地已签发会话 cookie 与远端预签名 cookie 继续有效的前提是同一 `DSH_HOME`/profile；Desktop 正常关闭实测不重启。
 - 需要本机已运行 `dsh web` 并安装到该 profile，才随 DSH 自动拉隧道。

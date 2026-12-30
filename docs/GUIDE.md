@@ -367,7 +367,7 @@ Web 用 `web` profile 并重启 `dsh web` 刷新页面；官方 Desktop 用 `des
 - **PDF 的 blob module Worker**：PDF 在独立 module Worker 中渲染，主线程补丁进不去；只有确实补过 API 时，才对 `blob:` + `{type:'module'}` 的 Worker 包装一层，读取原源码并前置同一份可序列化兼容代码，再交回原生 Worker。读取失败、空源码或异常一律回退原 Worker；classic Worker、同源 Worker 不碰。
 - **不改宿主**：全部在插件自己的 Client 内完成，不替换 DSH 源码、不注入页面脚本。
 
-**适用范围**：只处理“DSH 主页面已经能打开，仅工作区文本或 PDF 预览失败”的旧手机内核。整页白屏、脚本语法不支持或 Worker 本身不可用属于内核过旧，请升级手机系统 WebView / 换用现代浏览器。更新插件后重启 `dsh web` 并刷新页面即可生效，无需新增配置。隔离 Chromium 的旧内核模拟（缺 13 个 API、`dsh-resource` 空 hostname）已验证文本与 PDF 恢复渲染、Worker 收到前置兼容层的新 blob；实体华为 ArkWeb 真机仍建议在对应手机上各点一次文本与 PDF 预览确认。
+**适用范围**：只处理“DSH 主页面已经能打开，仅工作区文本或 PDF 预览失败”的旧手机内核。整页白屏、脚本语法不支持或 Worker 本身不可用属于内核过旧，请升级手机系统 WebView / 换用现代浏览器。更新插件后重启 `dsh web` 并刷新页面即可生效，无需新增配置。隔离 Chromium 的旧内核模拟（缺 13 个 API、`dsh-resource` 空 hostname）已验证文本与 PDF 恢复渲染、Worker 收到前置兼容层的新 blob；2026-12-30 已获用户实体华为 ArkWeb 真机确认修复生效。
 
 ## 故障排查
 
